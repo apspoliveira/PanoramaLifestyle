@@ -1,20 +1,51 @@
-import { ChecklistScreen } from '@/components/ChecklistScreen';
+import { ChecklistScreen, type ChecklistItem } from '@/components/wellness/ChecklistScreen';
+import type { StringKey } from '@/i18n/strings';
+
+const hintKeys: StringKey[] = [
+  'hint_air_1',
+  'hint_air_2',
+  'hint_air_3',
+  'hint_air_4',
+  'hint_air_5',
+];
+
+const checklistItems: ChecklistItem[] = [
+  {
+    prefix: 'air_fresh',
+    labelKey: 'air_spend_time',
+    // Topic: spending time in fresh air.
+    videos: ['OM_X52rdeds', 'oxO2qotv3wM'],
+  },
+  {
+    prefix: 'air_vent',
+    labelKey: 'air_keep_windows',
+    // Topic: ventilating indoor spaces.
+    videos: ['F2hIAOfw5h8', 'owwfYlpibU0'],
+  },
+  {
+    prefix: 'air_deep',
+    labelKey: 'air_deep_breathing',
+    // The Android list had a truncated ID; this is the full ID used by Trust.
+    // Topic: deep breathing.
+    videos: ['QVeEhcKIyd8', 'MH5lnMCGVFk'],
+  },
+  {
+    prefix: 'air_clean',
+    labelKey: 'air_avoid_polluted',
+    // Topic: avoiding polluted air.
+    videos: ['rlFRSJYCax8', 'MsZp5thi3sY'],
+  },
+];
 
 export default function AirScreen() {
   return (
     <ChecklistScreen
       section="air"
-      hintKeys={['hint_air_1', 'hint_air_2', 'hint_air_3', 'hint_air_4', 'hint_air_5']}
+      hintKeys={hintKeys}
       hintIntervalMs={5500}
       hintVariant="light"
       sectionTitleKey="air_section"
-      items={[
-        { prefix: 'air_fresh', labelKey: 'air_spend_time', videos: ['OM_X52rdeds', 'oxO2qotv3wM'] },
-        { prefix: 'air_vent', labelKey: 'air_keep_windows', videos: ['F2hIAOfw5h8', 'owwfYlpibU0'] },
-        // The Android list had a truncated id ("MH5lnMCGVF"); Fragment_Trust uses the full one.
-        { prefix: 'air_deep', labelKey: 'air_deep_breathing', videos: ['QVeEhcKIyd8', 'MH5lnMCGVFk'] },
-        { prefix: 'air_clean', labelKey: 'air_avoid_polluted', videos: ['rlFRSJYCax8', 'MsZp5thi3sY'] },
-      ]}
+      items={checklistItems}
     />
   );
 }

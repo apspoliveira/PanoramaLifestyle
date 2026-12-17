@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ToastProvider } from '@/components/Toast';
+import { ToastProvider } from '@/components/feedback/Toast';
 import { I18nProvider } from '@/i18n';
 import { configureNotifications } from '@/services/notifications';
 import { ProfileProvider } from '@/services/profile';

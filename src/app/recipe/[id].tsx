@@ -1,18 +1,16 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Text } from 'react-native';
 
-import { RecipeHtmlView } from '@/components/RecipeHtmlView';
-import { recipeById } from '@/data/recipes';
+import { RecipeContent } from '@/features/nutrition/components/RecipeContent';
+import { recipeById } from '@/features/nutrition/data/recipes';
 import { useI18n } from '@/i18n';
 import { Colors } from '@/theme';
-import { buildRecipeHtml } from '@/utils/recipeHtml';
 
 /** Activity_FullContent: recipe HTML in a styled page under a coloured toolbar. */
 export default function RecipeScreen() {
   const { t } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const recipe = recipeById(id);
-  const content = recipe?.content ?? `<h1>${t('nutrition_recipe_soon_title')}</h1>`;
   const title = recipe?.title ?? t('nutrition_title');
 
   return (
@@ -31,7 +29,17 @@ export default function RecipeScreen() {
           headerTintColor: Colors.white,
         }}
       />
-      <RecipeHtmlView html={buildRecipeHtml(content, Colors.nutrition)} />
+      {recipe ? (
+        <RecipeContent
+          ingredients={recipe.ingredients}
+          preparation={recipe.preparation}
+          color={Colors.nutrition}
+        />
+      ) : (
+        <Text style={{ flex: 1, padding: 24, color: '#1E293B', fontSize: 28, fontWeight: '800' }}>
+          {t('nutrition_recipe_soon_title')}
+        </Text>
+      )}
     </>
   );
 }

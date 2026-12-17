@@ -2,8 +2,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { OutlinedInput } from '@/components/OutlinedInput';
-import { useToast } from '@/components/Toast';
+import { OutlinedInput } from '@/components/forms/OutlinedInput';
+import { useToast } from '@/components/feedback/Toast';
 import { Card, Checkbox, PrimaryButton } from '@/components/ui';
 import { translate, useI18n, type Language } from '@/i18n';
 import {

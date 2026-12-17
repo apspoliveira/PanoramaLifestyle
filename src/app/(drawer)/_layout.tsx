@@ -10,20 +10,58 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { NotificationTapHandler } from '@/components/NotificationTapHandler';
-import { TalksBackButton } from '@/components/TalksBackButton';
+import { NotificationTapHandler } from '@/components/notifications/NotificationTapHandler';
+import { TalksBackButton } from '@/components/navigation/TalksBackButton';
 import { useI18n } from '@/i18n';
 import { useProfile } from '@/services/profile';
 import { Colors, SECTIONS, type SectionId } from '@/theme';
 
 type TabIcon = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-const TABS: { name: string; href: `/${string}`; labelKey: 'nav_home' | 'nav_talks' | 'nav_meal' | 'nav_exercise' | 'nav_settings'; icon: TabIcon; color: string }[] = [
-  { name: 'home', href: '/home', labelKey: 'nav_home', icon: 'home-outline', color: Colors.home },
-  { name: 'talks', href: '/talks', labelKey: 'nav_talks', icon: 'chat-outline', color: Colors.talks },
-  { name: 'nutrition', href: '/nutrition', labelKey: 'nav_meal', icon: 'silverware-fork-knife', color: Colors.nutrition },
-  { name: 'workout', href: '/workout', labelKey: 'nav_exercise', icon: 'dumbbell', color: Colors.workout },
-  { name: 'settings', href: '/settings', labelKey: 'nav_settings', icon: 'cog-outline', color: Colors.settings },
+type BottomTab = {
+  name: string;
+  href: `/${string}`;
+  labelKey: 'nav_home' | 'nav_talks' | 'nav_meal' | 'nav_exercise' | 'nav_settings';
+  icon: TabIcon;
+  color: string;
+};
+
+const TABS: BottomTab[] = [
+  {
+    name: 'home',
+    href: '/home',
+    labelKey: 'nav_home',
+    icon: 'home-outline',
+    color: Colors.home,
+  },
+  {
+    name: 'talks',
+    href: '/talks',
+    labelKey: 'nav_talks',
+    icon: 'chat-outline',
+    color: Colors.talks,
+  },
+  {
+    name: 'nutrition',
+    href: '/nutrition',
+    labelKey: 'nav_meal',
+    icon: 'silverware-fork-knife',
+    color: Colors.nutrition,
+  },
+  {
+    name: 'workout',
+    href: '/workout',
+    labelKey: 'nav_exercise',
+    icon: 'dumbbell',
+    color: Colors.workout,
+  },
+  {
+    name: 'settings',
+    href: '/settings',
+    labelKey: 'nav_settings',
+    icon: 'cog-outline',
+    color: Colors.settings,
+  },
 ];
 
 function BottomTabButton({

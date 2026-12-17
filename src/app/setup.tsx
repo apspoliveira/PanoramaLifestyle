@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { OutlinedInput } from '@/components/OutlinedInput';
-import { useToast } from '@/components/Toast';
+import { OutlinedInput } from '@/components/forms/OutlinedInput';
+import { useToast } from '@/components/feedback/Toast';
 import { Card, PrimaryButton } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { useProfile } from '@/services/profile';

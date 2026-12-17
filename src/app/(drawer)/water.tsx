@@ -1,4 +1,4 @@
-import { HintCarousel } from '@/components/HintCarousel';
+import { HintCarousel } from '@/components/wellness/HintCarousel';
 import { CounterCard, VideoCard } from '@/components/pillar';
 import { CardTitle, Checkbox, ScreenScroll, SectionTitle } from '@/components/ui';
 import { useDateParam, useRandomPick } from '@/hooks/useDateParam';
@@ -6,16 +6,26 @@ import { useI18n } from '@/i18n';
 import { dailyKey, useStoredBool, useStoredNumber } from '@/services/storage';
 import { Colors } from '@/theme';
 import { tapFeedback } from '@/utils/haptics';
+import type { StringKey } from '@/i18n/strings';
 
 const COLOR = Colors.water;
+const HINT_KEYS: StringKey[] = [
+  'hint_water_1',
+  'hint_water_2',
+  'hint_water_3',
+  'hint_water_4',
+  'hint_water_5',
+];
+const IMPORTANCE_VIDEO_IDS = ['AVSNiAndIGU', 'rlFRSJYCax8'];
+const HYDRATION_VIDEO_IDS = ['HfBWUzP2tYU', 'F2hIAOfw5h8'];
 
 export default function WaterScreen() {
   const { t } = useI18n();
   const date = useDateParam();
   const [glasses, setGlasses] = useStoredNumber(dailyKey('water_glasses', date));
   const [hydro, setHydro] = useStoredBool(dailyKey('water_hydro', date));
-  const importanceVideo = useRandomPick(['AVSNiAndIGU', 'rlFRSJYCax8']);
-  const hydroVideo = useRandomPick(['HfBWUzP2tYU', 'F2hIAOfw5h8']);
+  const importanceVideo = useRandomPick(IMPORTANCE_VIDEO_IDS);
+  const hydroVideo = useRandomPick(HYDRATION_VIDEO_IDS);
 
   const change = (delta: number) => {
     const next = glasses + delta;
@@ -27,7 +37,7 @@ export default function WaterScreen() {
   return (
     <ScreenScroll background={COLOR}>
       <HintCarousel
-        hintKeys={['hint_water_1', 'hint_water_2', 'hint_water_3', 'hint_water_4', 'hint_water_5']}
+        hintKeys={HINT_KEYS}
         intervalMs={5500}
         variant="light"
         color={COLOR}

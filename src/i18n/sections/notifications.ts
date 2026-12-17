@@ -1,0 +1,43 @@
+export const pt = {
+  "notif_air_body": "Tire um momento para respirar ar puro hoje!",
+  "notif_air_title": "Ar Puro",
+  "notif_denied": "Permissão negada",
+  "notif_enabled": "Notificações ativadas",
+  "notif_nutrition_body": "Lembre-se de escolher alimentos integrais e de origem vegetal na próxima refeição.",
+  "notif_nutrition_title": "Alimentação Saudável",
+  "notif_rest_body": "Dê ao seu corpo o descanso de que precisa para recuperar.",
+  "notif_rest_title": "Descanso",
+  "notif_sun_body": "É uma ótima altura para apanhar alguma Vitamina D natural!",
+  "notif_sun_title": "Luz Solar",
+  "notif_temp_body": "Pratique o autocontrolo e o equilíbrio hoje!",
+  "notif_temp_title": "Temperança",
+  "notif_trust_body": "Tire um momento para oração e meditação.",
+  "notif_trust_title": "Confiança em Deus",
+  "notif_unsupported": "As notificações não estão disponíveis neste dispositivo",
+  "notif_water_body": "Está na hora de mais um copo de água. Mantenha-se hidratado!",
+  "notif_water_title": "Hidratação",
+  "notif_workout_body": "Pronto para um treino rápido ou alongamento?",
+  "notif_workout_title": "Exercício"
+};
+
+export const en = {
+  "notif_air_body": "Take a moment to breathe some fresh air today!",
+  "notif_air_title": "Fresh Air",
+  "notif_denied": "Permission denied",
+  "notif_enabled": "Notifications enabled",
+  "notif_nutrition_body": "Remember to choose whole, plant-based foods for your next meal.",
+  "notif_nutrition_title": "Healthy Eating",
+  "notif_rest_body": "Give your body the rest it needs for recovery.",
+  "notif_rest_title": "Rest",
+  "notif_sun_body": "It's a great time to get some natural Vitamin D!",
+  "notif_sun_title": "Sunlight",
+  "notif_temp_body": "Practice self-control and balance today!",
+  "notif_temp_title": "Temperance",
+  "notif_trust_body": "Take a moment for prayer and meditation.",
+  "notif_trust_title": "Trust in God",
+  "notif_unsupported": "Notifications are not available on this device",
+  "notif_water_body": "Time for another glass of water. Stay hydrated!",
+  "notif_water_title": "Hydration",
+  "notif_workout_body": "Ready for a quick workout or stretch?",
+  "notif_workout_title": "Exercise"
+};
