@@ -1,3 +1,4 @@
+import { WorkoutDone, WorkoutSummary, WorkoutTracker } from '@/components/wellness/WorkoutTracker';
 import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import type { StringKey } from '@/i18n/strings';
 
@@ -8,11 +9,14 @@ const hintKeys: StringKey[] = [
   'workout_hint_4',
   'workout_hint_5',
   'workout_hint_6',
+  'workout_hint_7',
+  'workout_hint_8',
+  'workout_hint_9',
+  'workout_hint_10',
+  'workout_hint_11',
 ];
 
 const strengthVideos: ChecklistVideo[] = [
-  // YouTube oEmbed returns 404 for this ID.
-  { id: '3vS6-O7Yy8Y' },
   { id: 'UItWltVZZmE', title: '20 MIN FULL BODY WORKOUT - Beginner Version // No Equipment I Pamela Reif' },
 ];
 
@@ -22,8 +26,6 @@ const cardioVideos: ChecklistVideo[] = [
 ];
 
 const flexibilityVideos: ChecklistVideo[] = [
-  // YouTube oEmbed returns 404 for this ID.
-  { id: 'Y6Z7H8p2Yt0' },
   { id: 'L_xrDAtykMI', title: '15 Minute Beginner Stretch Flexibility Routine! (FOLLOW ALONG)' },
 ];
 
@@ -50,8 +52,14 @@ export default function TalksWorkoutScreen() {
   return (
     <ChecklistScreen
       section="workout"
+      header={
+        <>
+          <WorkoutSummary />
+          <WorkoutTracker />
+        </>
+      }
+      footer={<WorkoutDone />}
       hintKeys={hintKeys}
-      hintIntervalMs={5500}
       hintVariant="light"
       sectionTitleKey="workout_section"
       items={checklistItems}

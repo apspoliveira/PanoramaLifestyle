@@ -14,6 +14,8 @@ import { pt as waterPt, en as waterEn } from './sections/water';
 import { pt as settingsPt, en as settingsEn } from './sections/settings';
 import { pt as setupPt, en as setupEn } from './sections/setup';
 import { pt as generalPt, en as generalEn } from './sections/general';
+import { pt as sitePt, en as siteEn } from './sections/site';
+import { pt as hintsPt, en as hintsEn } from './sections/hints';
 
 export const pt = {
   ...sharedPt,
@@ -32,6 +34,8 @@ export const pt = {
   ...settingsPt,
   ...setupPt,
   ...generalPt,
+  ...sitePt,
+  ...hintsPt,
 };
 
 export type StringKey = keyof typeof pt;
@@ -53,4 +57,6 @@ export const en: Record<StringKey, string> = {
   ...settingsEn,
   ...setupEn,
   ...generalEn,
+  ...siteEn,
+  ...hintsEn,
 };

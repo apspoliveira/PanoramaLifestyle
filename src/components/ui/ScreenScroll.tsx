@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 export function ScreenScroll({ background, children }: { background: string; children: ReactNode }) {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: background }}
       contentContainerStyle={styles.content}>
-      {children}
+      <View style={styles.inner}>{children}</View>
     </ScrollView>
   );
 }
@@ -16,4 +16,5 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 135,
   },
+  inner: { width: '100%', maxWidth: 760, alignSelf: 'center' },
 });

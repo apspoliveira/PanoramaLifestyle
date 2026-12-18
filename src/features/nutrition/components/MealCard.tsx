@@ -4,13 +4,15 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { mealImages, mealVideos } from '@/features/nutrition/data/mealMedia';
+import { mealImageFor, mealVideoFileFor, mealVideos } from '@/features/nutrition/data/mealMedia';
 import { recipeById } from '@/features/nutrition/data/recipes';
 import { useI18n } from '@/i18n';
 import { Colors } from '@/theme';
 import { useToast } from '@/components/feedback/Toast';
+import { MealVideoPlayer } from '@/components/media/MealVideoPlayer';
 import { YouTubeEmbed } from '@/components/media/YouTubeEmbed';
 import { Card } from '@/components/ui';
+import { Type } from '@/typography';
 
 interface Props {
   recipeId?: string;
@@ -26,10 +28,16 @@ export function MealCard({ recipeId, typeLabel, description, color, onOpenRecipe
   const toast = useToast();
   const [playing, setPlaying] = useState(false);
   const recipe = recipeById(recipeId);
-  const image = recipeId ? mealImages[recipeId] : undefined;
+  const image = mealImageFor(recipeId);
+  const videoFile = mealVideoFileFor(recipeId);
   const videoId = recipeId ? mealVideos[recipeId] : undefined;
 
   const handlePlayVideo = async () => {
+    if (videoFile !== undefined) {
+      // Bundled with the app: no connection needed.
+      setPlaying(true);
+      return;
+    }
     const state = await Network.getNetworkStateAsync().catch(() => null);
     if (state?.isConnected === false) {
       toast(t('no_internet_short'));
@@ -42,19 +50,21 @@ export function MealCard({ recipeId, typeLabel, description, color, onOpenRecipe
 
   return (
     <Card padding={0} style={styles.card}>
-      {playing && videoId ? (
-        <YouTubeEmbed videoId={videoId} height={200} autoplay />
+      {playing && videoFile !== undefined ? (
+        <MealVideoPlayer source={videoFile} />
+      ) : playing && videoId ? (
+        <YouTubeEmbed videoId={videoId} autoplay />
       ) : (
         <View style={styles.header}>
           {image !== undefined && (
-            <Image source={image} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+            <Image source={image} alt="" style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
           )}
           <View style={styles.overlay}>
             <Text style={styles.type}>{typeLabel}</Text>
             <Text style={styles.title}>{recipe?.title ?? t('loading')}</Text>
             <Pressable
               role="button"
-              aria-label="Play video"
+              aria-label={t('a11y_play_video')}
               onPress={handlePlayVideo}
               style={({ pressed }) => [
                 styles.fab,
@@ -75,7 +85,7 @@ export function MealCard({ recipeId, typeLabel, description, color, onOpenRecipe
             { borderColor: color, opacity: pressed ? 0.7 : 1 },
           ]}>
           <MaterialIcons name="restaurant" size={18} color={color} />
-          <Text style={[styles.recipeButtonText, { color }]}>{t('nutrition_view_recipe')}</Text>
+          <Text style={[styles.recipeButtonText, { color: color }]}>{t('nutrition_view_recipe')}</Text>
         </Pressable>
       </View>
     </Card>
@@ -97,20 +107,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
   },
-  type: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  title: {
-    color: Colors.white,
-    fontSize: 22,
-    fontWeight: '700',
+  type: { ...Type.eyebrow, color: 'rgba(255, 255, 255, 0.8)' },
+  title: { ...Type.lead, color: Colors.white,
+    
     textAlign: 'center',
-    marginTop: 4,
-  },
+    marginTop: 4 },
   fab: {
     width: 56,
     height: 56,
@@ -123,12 +124,8 @@ const styles = StyleSheet.create({
   body: {
     padding: 20,
   },
-  description: {
-    color: '#000000',
-    fontSize: 14,
-    opacity: 0.7,
-    lineHeight: 20,
-  },
+  description: { ...Type.body, color: '#000000',
+    opacity: 0.7 },
   recipeButton: {
     alignSelf: 'flex-end',
     flexDirection: 'row',
@@ -140,9 +137,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
   },
-  recipeButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
+  recipeButtonText: { ...Type.label },
 });

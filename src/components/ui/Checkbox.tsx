@@ -1,5 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
+import { Type } from '@/typography';
+
 
 export function Checkbox({
   checked,
@@ -36,12 +38,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginBottom: 12,
+    marginBottom: 4,
+    minHeight: 44,
   },
-  label: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
+  label: { ...Type.bodyStrong, textTransform: 'uppercase', flex: 1 },
 });

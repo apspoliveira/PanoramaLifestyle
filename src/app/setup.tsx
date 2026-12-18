@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n';
 import { useProfile } from '@/services/profile';
 import { Colors } from '@/theme';
 import { parseDecimal, parseInteger } from '@/utils/numbers';
+import { Type } from '@/typography';
 
 const PRIMARY = Colors.nutrition;
 
@@ -100,7 +101,6 @@ export default function SetupScreen() {
           color={PRIMARY}
           height={64}
           radius={16}
-          fontSize={18}
           style={styles.button}
         />
       </ScrollView>
@@ -111,8 +111,8 @@ export default function SetupScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: Colors.white },
   content: { paddingHorizontal: 24, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  title: { color: PRIMARY, fontSize: 32, fontWeight: '700', textAlign: 'center' },
-  subtitle: { color: '#49454F', fontSize: 16, textAlign: 'center', marginTop: 8 },
+  title: { ...Type.heading, color: PRIMARY, textAlign: 'center' },
+  subtitle: { ...Type.body, color: '#49454F', textAlign: 'center', marginTop: 8 },
   card: { marginTop: 32 },
   field: { marginTop: 16 },
   button: { marginTop: 32 },

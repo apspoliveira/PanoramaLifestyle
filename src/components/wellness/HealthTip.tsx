@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Platform, StyleSheet, Text, View } from 'react-native';
 
+import { rotatingTips } from '@/data/principles';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
-import { Colors } from '@/theme';
+import { Colors, type SectionId } from '@/theme';
+import { Type } from '@/typography';
 
 export type HintVariant = 'light' | 'translucent' | 'dark';
 
@@ -39,27 +41,46 @@ const VARIANTS: Record<HintVariant, VariantStyle> = {
 
 interface Props {
   hintKeys: StringKey[];
-  intervalMs: number;
+  /** Time each tip stays on screen. */
+  intervalMs?: number;
+  /** Adds this pillar's "dicas importantes" to the rotation. */
+  section?: SectionId;
+  /** Extra tips (already translated) added to the rotation. */
+  extraTips?: string[];
   variant: HintVariant;
   color: string;
 }
 
 /** Rotating "health hint" card (slide in from the left, out to the right). */
-export function HintCarousel({ hintKeys, intervalMs, variant, color }: Props) {
+export function HealthTip({ hintKeys, intervalMs = 5500, section, extraTips, variant, color }: Props) {
   const { t } = useI18n();
-  const [index, setIndex] = useState(0);
+  const tips = useMemo(
+    () => [...hintKeys.map((key) => t(key)), ...(section ? rotatingTips(section) : []), ...(extraTips ?? [])],
+    [hintKeys, section, extraTips, t],
+  );
+  // Start on a random tip so the first one isn't always the same.
+  const [index, setIndex] = useState(() => Math.floor(Math.random() * tips.length));
   const translateX = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(1)).current;
   const width = useRef(320);
   const variantStyle = VARIANTS[variant];
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    // WCAG 2.2.2: auto-rotating content stops when the user asks for reduced motion.
+    if (reduceMotion) return;
     const id = setInterval(() => {
       Animated.parallel([
         Animated.timing(translateX, { toValue: width.current, duration: 250, useNativeDriver }),
         Animated.timing(opacity, { toValue: 0, duration: 250, useNativeDriver }),
       ]).start(() => {
-        setIndex((i) => (i + 1) % hintKeys.length);
+        setIndex((i) => (i + 1) % tips.length);
         translateX.setValue(-width.current);
         Animated.parallel([
           Animated.timing(translateX, { toValue: 0, duration: 300, useNativeDriver }),
@@ -68,7 +89,7 @@ export function HintCarousel({ hintKeys, intervalMs, variant, color }: Props) {
       });
     }, intervalMs);
     return () => clearInterval(id);
-  }, [intervalMs, hintKeys.length, translateX, opacity]);
+  }, [intervalMs, tips.length, translateX, opacity, reduceMotion]);
 
   return (
     <View
@@ -84,12 +105,11 @@ export function HintCarousel({ hintKeys, intervalMs, variant, color }: Props) {
         {t('health_hint_label')}
       </Text>
       <Animated.Text
-        aria-live="polite"
         style={[
           styles.text,
           { color: variantStyle.text, opacity, transform: [{ translateX }] },
         ]}>
-        {t(hintKeys[index % hintKeys.length])}
+        {tips[index % tips.length]}
       </Animated.Text>
     </View>
   );
@@ -103,16 +123,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     minHeight: 104,
   },
-  label: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
-  text: {
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: '500',
-  },
+  label: { ...Type.eyebrow, marginBottom: 8 },
+  text: { ...Type.body },
 });

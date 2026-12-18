@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Type } from '@/typography';
 
 const useNativeDriver = Platform.OS !== 'web';
 const FADE_IN_DURATION_MS = 150;
@@ -44,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={show}>
       {children}
       {message !== null && (
-        <Animated.View style={[styles.toast, { bottom: insets.bottom + 48, opacity }]}>
+        <Animated.View role="alert" aria-live="polite" style={[styles.toast, { bottom: insets.bottom + 48, opacity }]}>
           <Text style={styles.text}>{message}</Text>
         </Animated.View>
       )}
@@ -65,9 +66,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     pointerEvents: 'none',
   },
-  text: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    textAlign: 'center',
-  },
+  text: { ...Type.caption, color: '#FFFFFF',
+    textAlign: 'center' },
 });

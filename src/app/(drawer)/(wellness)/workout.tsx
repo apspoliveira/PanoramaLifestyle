@@ -1,3 +1,4 @@
+import { WorkoutDone, WorkoutSummary, WorkoutTracker } from '@/components/wellness/WorkoutTracker';
 import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import type { StringKey } from '@/i18n/strings';
 
@@ -8,6 +9,11 @@ const hintKeys: StringKey[] = [
   'workout_hint_4',
   'workout_hint_5',
   'workout_hint_6',
+  'workout_hint_7',
+  'workout_hint_8',
+  'workout_hint_9',
+  'workout_hint_10',
+  'workout_hint_11',
 ];
 
 const strengthVideos: ChecklistVideo[] = [
@@ -121,8 +127,14 @@ export default function WorkoutScreen() {
   return (
     <ChecklistScreen
       section="workout"
+      header={
+        <>
+          <WorkoutSummary />
+          <WorkoutTracker />
+        </>
+      }
+      footer={<WorkoutDone />}
       hintKeys={hintKeys}
-      hintIntervalMs={5500}
       hintVariant="light"
       sectionTitleKey="workout_section"
       items={checklistItems}

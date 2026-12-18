@@ -23,6 +23,7 @@ import {
 import { getBool, setBool } from '@/services/storage';
 import { Colors } from '@/theme';
 import { parseDecimal, parseInteger } from '@/utils/numbers';
+import { Type } from '@/typography';
 
 const COLOR = Colors.settings;
 const LANGUAGES: { code: Language; labelKey: 'lang_pt' | 'lang_en' }[] = [
@@ -210,9 +211,9 @@ function TimeEditor({
     <View style={styles.timeList}>
       {times.map((time, index) => (
         <View key={index} style={styles.timeRow}>
-          <TimeField value={time.hour} max={23} onChange={(hour) => update(index, { hour })} />
+          <TimeField label={t('a11y_hour')} value={time.hour} max={23} onChange={(hour) => update(index, { hour })} />
           <Text style={styles.timeColon}>:</Text>
-          <TimeField value={time.minute} max={59} onChange={(minute) => update(index, { minute })} />
+          <TimeField label={t('a11y_minute')} value={time.minute} max={59} onChange={(minute) => update(index, { minute })} />
           <Pressable
             role="button"
             aria-label={t('settings_notif_remove_time')}
@@ -225,14 +226,14 @@ function TimeEditor({
       ))}
       <Pressable role="button" onPress={add} style={styles.timeAdd}>
         <MaterialIcons name="add" size={16} color={color} />
-        <Text style={[styles.timeAddText, { color }]}>{t('settings_notif_add_time')}</Text>
+        <Text style={[styles.timeAddText, { color: color }]}>{t('settings_notif_add_time')}</Text>
       </Pressable>
     </View>
   );
 }
 
 /** Compact two-digit HH or MM field; typed digits are clamped to `max` as they're entered. */
-function TimeField({ value, max, onChange }: { value: number; max: number; onChange: (value: number) => void }) {
+function TimeField({ value, max, label, onChange }: { value: number; max: number; label: string; onChange: (value: number) => void }) {
   const handleChange = (text: string) => {
     const digits = text.replace(/\D/g, '').slice(0, 2);
     onChange(digits === '' ? 0 : Math.min(max, Number(digits)));
@@ -243,6 +244,7 @@ function TimeField({ value, max, onChange }: { value: number; max: number; onCha
       value={String(value).padStart(2, '0')}
       onChangeText={handleChange}
       keyboardType="number-pad"
+      aria-label={label}
       maxLength={2}
       style={styles.timeField}
     />
@@ -253,22 +255,18 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F5F7F8' },
   content: { padding: 16, paddingBottom: 140, width: '100%', maxWidth: 720, alignSelf: 'center' },
   card: { marginBottom: 16 },
-  sectionTitle: {
-    color: '#49454F',
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 12,
-  },
+  sectionTitle: { ...Type.eyebrow, color: '#49454F',
+    
+    
+    marginBottom: 12 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   rowField: { flexGrow: 1, flexBasis: 90 },
   languages: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip: { borderWidth: 1.5, borderColor: '#79747E', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  chip: { borderWidth: 1.5, borderColor: '#79747E', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, minHeight: 44, justifyContent: 'center' },
   chipSelected: { backgroundColor: COLOR, borderColor: COLOR },
-  chipText: { color: '#1C1B1F', fontSize: 15, fontWeight: '600' },
+  chipText: { ...Type.bodyStrong, color: '#1C1B1F' },
   chipTextSelected: { color: Colors.white },
-  reminderLabel: { color: '#1C1B1F', fontWeight: '500', textTransform: 'none', fontSize: 16 },
+  reminderLabel: { ...Type.body, textTransform: 'none', color: '#1C1B1F' },
   reminderRow: { marginBottom: 16 },
   timeList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginStart: 38, marginTop: -4 },
   timeRow: {
@@ -279,9 +277,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  timeField: { width: 22, fontSize: 14, fontWeight: '600', color: '#1C1B1F', textAlign: 'center', padding: 0 },
-  timeColon: { fontSize: 14, fontWeight: '600', color: '#1C1B1F' },
-  timeRemove: { marginStart: 6 },
-  timeAdd: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: 6 },
-  timeAddText: { fontSize: 13, fontWeight: '600' },
+  timeField: { ...Type.label, fontVariant: ['tabular-nums'], width: 22, color: '#1C1B1F', textAlign: 'center', padding: 0 },
+  timeColon: { ...Type.label, color: '#1C1B1F' },
+  timeRemove: { marginStart: 6, padding: 8, margin: -8 },
+  timeAdd: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 8 },
+  timeAddText: { ...Type.label },
 });

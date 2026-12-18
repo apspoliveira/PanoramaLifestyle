@@ -1,8 +1,10 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useI18n } from '@/i18n';
 import { Card } from '@/components/ui';
 import { Colors } from '@/theme';
+import { Type } from '@/typography';
 
 interface CounterCardProps {
   color: string;
@@ -14,12 +16,13 @@ interface CounterCardProps {
 
 /** Big number with −/+ buttons (Fragment_Water glasses, Fragment_Sun minutes). */
 export function CounterCard({ color, value, goal, onMinus, onPlus }: CounterCardProps) {
+  const { t } = useI18n();
   return (
     <Card padding={24} style={styles.counter}>
-      <Text style={[styles.value, { color }]}>{value}</Text>
+      <Text style={[styles.value, { color: color }]}>{value}</Text>
       <View style={styles.buttons}>
-        <CounterButton label="-" icon="remove" color={color} outlined onPress={onMinus} />
-        <CounterButton label="+" icon="add" color={color} onPress={onPlus} />
+        <CounterButton label={t('a11y_decrease')} icon="remove" color={color} outlined onPress={onMinus} />
+        <CounterButton label={t('a11y_increase')} icon="add" color={color} onPress={onPlus} />
       </View>
       <Text style={styles.goal}>{goal}</Text>
     </Card>
@@ -60,10 +63,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  value: {
-    fontSize: 48,
-    fontWeight: '700',
-  },
+  value: { ...Type.display },
   buttons: {
     flexDirection: 'row',
     marginTop: 24,
@@ -78,9 +78,6 @@ const styles = StyleSheet.create({
   outlined: {
     borderWidth: 1.5,
   },
-  goal: {
-    color: Colors.textLow,
-    fontSize: 12,
-    marginTop: 24,
-  },
+  goal: { ...Type.caption, color: Colors.textLow,
+    marginTop: 24 },
 });

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import type { MaterialIconName } from '@/components/ui';
+import { Type } from '@/typography';
 
 interface Props extends Omit<TextInputProps, 'style'> {
   label: string;
@@ -43,7 +44,7 @@ export function OutlinedInput({ label, color, icon, suffix, style, onFocus, onBl
         <TextInput
           {...inputProps}
           aria-label={label}
-          placeholderTextColor="#9E9E9E"
+          placeholderTextColor="#6B6B6B"
           style={[styles.input, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
           onFocus={handleFocus}
           onBlur={handleBlur}
@@ -55,12 +56,8 @@ export function OutlinedInput({ label, color, icon, suffix, style, onFocus, onBl
 }
 
 const styles = StyleSheet.create({
-  label: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 6,
-    marginStart: 4,
-  },
+  label: { ...Type.label, marginBottom: 6,
+    marginStart: 4 },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -70,15 +67,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     minHeight: 52,
   },
-  input: {
-    flex: 1,
-    fontSize: 16,
+  input: { ...Type.body, flex: 1,
     color: '#1C1B1F',
     paddingVertical: 12,
-    minWidth: 0,
-  },
-  suffix: {
-    fontSize: 16,
-    color: '#49454F',
-  },
+    minWidth: 0 },
+  suffix: { ...Type.body, color: '#49454F' },
 });

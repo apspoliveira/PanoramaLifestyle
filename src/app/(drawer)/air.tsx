@@ -7,6 +7,11 @@ const hintKeys: StringKey[] = [
   'hint_air_3',
   'hint_air_4',
   'hint_air_5',
+  'hint_air_6',
+  'hint_air_7',
+  'hint_air_8',
+  'hint_air_9',
+  'hint_air_10',
 ];
 
 const checklistItems: ChecklistItem[] = [
@@ -42,7 +47,6 @@ export default function AirScreen() {
     <ChecklistScreen
       section="air"
       hintKeys={hintKeys}
-      hintIntervalMs={5500}
       hintVariant="light"
       sectionTitleKey="air_section"
       items={checklistItems}

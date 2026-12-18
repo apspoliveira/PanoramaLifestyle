@@ -10,7 +10,18 @@ export const pt = {
   "nav_talks": "Conversas",
   "nav_temperance": "Temperança",
   "nav_trust": "Confiança",
-  "nav_water": "Água Pura"
+  "nav_water": "Água Pura",
+  "talks_intro": "Escolhe um tema para ver vídeos e marcar os hábitos de hoje.",
+  "talks_continue": "Continuar",
+  "talks_topics": "Temas",
+  "talks_desc_nutrition": "Hábitos alimentares e receitas em vídeo",
+  "talks_desc_workout": "Treino de força, cardio e alongamentos",
+  "talks_desc_water": "Hidratação e a água ao longo do dia",
+  "talks_desc_sun": "Luz solar e vitamina D",
+  "talks_desc_air": "Ar puro e respiração profunda",
+  "talks_desc_temperance": "Equilíbrio e moderação no dia a dia",
+  "talks_desc_rest": "Sono e descanso para recuperar",
+  "talks_desc_trust": "Esperança, fé e paz interior"
 };
 
 export const en = {
@@ -25,5 +36,16 @@ export const en = {
   "nav_talks": "Talks",
   "nav_temperance": "Temperance",
   "nav_trust": "Trust",
-  "nav_water": "Pure Water"
+  "nav_water": "Pure Water",
+  "talks_intro": "Pick a topic to watch videos and tick today's habits.",
+  "talks_continue": "Continue",
+  "talks_topics": "Topics",
+  "talks_desc_nutrition": "Eating habits and recipe videos",
+  "talks_desc_workout": "Strength, cardio and stretching",
+  "talks_desc_water": "Hydration through the day",
+  "talks_desc_sun": "Sunlight and vitamin D",
+  "talks_desc_air": "Fresh air and deep breathing",
+  "talks_desc_temperance": "Balance and moderation in daily life",
+  "talks_desc_rest": "Sleep and rest to recover",
+  "talks_desc_trust": "Hope, faith and inner peace"
 };

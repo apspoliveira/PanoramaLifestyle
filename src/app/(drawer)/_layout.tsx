@@ -15,6 +15,7 @@ import { TalksBackButton } from '@/components/navigation/TalksBackButton';
 import { useI18n } from '@/i18n';
 import { useProfile } from '@/services/profile';
 import { Colors, SECTIONS, type SectionId } from '@/theme';
+import { Fonts, Type } from '@/typography';
 
 type TabIcon = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
   header: { backgroundColor: Colors.white },
   headerContent: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   headerSpacer: { width: 52 },
-  headerTitle: { color: Colors.hintCardBg, fontSize: 20, fontWeight: '700' },
+  headerTitle: { ...Type.lead, color: Colors.hintCardBg },
   slot: { flex: 1 },
   tabList: {
     position: 'absolute',
@@ -160,7 +161,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.65 },
   icon: { width: 42, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
   activeIcon: { backgroundColor: '#F3EFDF' },
-  tabLabel: { fontSize: 11, color: '#77776E' },
-  activeLabel: { color: Colors.hintCardBg, fontWeight: '600' },
+  tabLabel: { ...Type.micro, color: '#77776E' },
+  activeLabel: { color: Colors.hintCardBg, fontFamily: Fonts.bold },
   hiddenTab: { display: 'none' },
 });

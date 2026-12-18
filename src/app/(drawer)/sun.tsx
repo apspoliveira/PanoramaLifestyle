@@ -1,6 +1,6 @@
-import { HintCarousel } from '@/components/wellness/HintCarousel';
+import { HealthTip } from '@/components/wellness/HealthTip';
 import { CounterCard, VideoCard } from '@/components/pillar';
-import { CardTitle, ScreenScroll, SectionTitle } from '@/components/ui';
+import { CardTitle, ScreenScroll, SectionTitle, DayBar } from '@/components/ui';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
 import { dailyKey, useStoredNumber } from '@/services/storage';
@@ -17,9 +17,15 @@ const HINT_KEYS: StringKey[] = [
   'hint_sun_3',
   'hint_sun_4',
   'hint_sun_5',
+  'hint_sun_6',
+  'hint_sun_7',
+  'hint_sun_8',
+  'hint_sun_9',
+  'hint_sun_10',
 ];
-const BENEFITS_VIDEO_ID = '7SRE9963F9U';
-const VITAMIN_D_VIDEO_ID = '6_z2iK2W-4k';
+// Both previous videos were removed from YouTube (oEmbed 404); set an ID here to bring them back.
+const BENEFITS_VIDEO_ID: string | undefined = undefined;
+const VITAMIN_D_VIDEO_ID: string | undefined = undefined;
 
 export default function SunScreen() {
   const { t } = useI18n();
@@ -28,12 +34,7 @@ export default function SunScreen() {
 
   return (
     <ScreenScroll background={COLOR}>
-      <HintCarousel
-        hintKeys={HINT_KEYS}
-        intervalMs={5000}
-        variant="translucent"
-        color={COLOR}
-      />
+      <DayBar date={date} color={COLOR} calendarSection="sun" />
       <SectionTitle>{t('sun_exposure_label')}</SectionTitle>
       <CounterCard
         color={COLOR}
@@ -51,6 +52,12 @@ export default function SunScreen() {
       />
       <VideoCard videoId={BENEFITS_VIDEO_ID} header={<CardTitle color={COLOR}>{t('sun_benefits_label')}</CardTitle>} />
       <VideoCard videoId={VITAMIN_D_VIDEO_ID} header={<CardTitle color={COLOR}>{t('sun_vitamin_d_label')}</CardTitle>} />
+      <HealthTip
+        section="sun"
+        hintKeys={HINT_KEYS}
+        variant="translucent"
+        color={COLOR}
+      />
     </ScreenScroll>
   );
 }

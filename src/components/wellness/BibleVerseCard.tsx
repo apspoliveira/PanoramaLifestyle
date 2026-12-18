@@ -3,6 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { useI18n, type Translate } from '@/i18n';
 import { Card } from '@/components/ui';
+import { Fonts, Type } from '@/typography';
 
 // abibliadigital.com.br (formerly used here) is down (HTTP 503, dead Heroku app).
 // bible-api.com's Almeida translation is the Portuguese source it still serves reliably.
@@ -46,7 +47,7 @@ export function BibleVerseCard({ color }: { color: string }) {
 
   return (
     <Card padding={24} style={styles.card}>
-      <Text style={[styles.title, { color }]}>{t('settings_bible_title')}</Text>
+      <Text style={[styles.title, { color: color }]}>{t('settings_bible_title')}</Text>
       <Text style={styles.verse}>{text}</Text>
       {reference !== '' && <Text style={[styles.reference, { color }]}>{reference}</Text>}
     </Card>
@@ -78,25 +79,12 @@ const styles = StyleSheet.create({
   card: {
     marginBottom: 24,
   },
-  title: {
-    fontSize: 14,
-    fontWeight: '700',
-    opacity: 0.7,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    marginBottom: 12,
-  },
-  verse: {
-    color: '#000000',
-    fontSize: 18,
+  title: { ...Type.label, textTransform: 'uppercase', letterSpacing: 0.5, opacity: 0.7,
+    
+    marginBottom: 12 },
+  verse: { ...Type.lead, fontFamily: Fonts.serifItalic, lineHeight: 28, color: '#000000',
     fontStyle: 'italic',
-    textAlign: 'center',
-    lineHeight: 26,
-  },
-  reference: {
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'center',
-    marginTop: 16,
-  },
+    textAlign: 'center' },
+  reference: { ...Type.caption, textAlign: 'center',
+    marginTop: 16 },
 });

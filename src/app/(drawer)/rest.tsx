@@ -7,6 +7,11 @@ const hintKeys: StringKey[] = [
   'hint_rest_3',
   'hint_rest_4',
   'hint_rest_5',
+  'hint_rest_6',
+  'hint_rest_7',
+  'hint_rest_8',
+  'hint_rest_9',
+  'hint_rest_10',
 ];
 
 const checklistItems: ChecklistItem[] = [
@@ -25,7 +30,6 @@ export default function RestScreen() {
     <ChecklistScreen
       section="rest"
       hintKeys={hintKeys}
-      hintIntervalMs={6000}
       hintVariant="light"
       sectionTitleKey="rest_section"
       items={checklistItems}

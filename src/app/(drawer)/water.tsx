@@ -1,8 +1,11 @@
-import { HintCarousel } from '@/components/wellness/HintCarousel';
+import { useLocalSearchParams, usePathname } from 'expo-router';
+
+import { HealthTip } from '@/components/wellness/HealthTip';
 import { CounterCard, VideoCard } from '@/components/pillar';
-import { CardTitle, Checkbox, ScreenScroll, SectionTitle } from '@/components/ui';
+import { CardTitle, Checkbox, ScreenScroll, SectionTitle, DayBar } from '@/components/ui';
 import { useDateParam, useRandomPick } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
+import { recordRecent, videoHref } from '@/services/recents';
 import { dailyKey, useStoredBool, useStoredNumber } from '@/services/storage';
 import { Colors } from '@/theme';
 import { tapFeedback } from '@/utils/haptics';
@@ -15,6 +18,11 @@ const HINT_KEYS: StringKey[] = [
   'hint_water_3',
   'hint_water_4',
   'hint_water_5',
+  'hint_water_6',
+  'hint_water_7',
+  'hint_water_8',
+  'hint_water_9',
+  'hint_water_10',
 ];
 const IMPORTANCE_VIDEO_IDS = ['AVSNiAndIGU', 'rlFRSJYCax8'];
 const HYDRATION_VIDEO_IDS = ['HfBWUzP2tYU', 'F2hIAOfw5h8'];
@@ -24,8 +32,24 @@ export default function WaterScreen() {
   const date = useDateParam();
   const [glasses, setGlasses] = useStoredNumber(dailyKey('water_glasses', date));
   const [hydro, setHydro] = useStoredBool(dailyKey('water_hydro', date));
-  const importanceVideo = useRandomPick(IMPORTANCE_VIDEO_IDS);
-  const hydroVideo = useRandomPick(HYDRATION_VIDEO_IDS);
+  const pathname = usePathname();
+  const { video: wanted } = useLocalSearchParams<{ video?: string }>();
+  const randomImportance = useRandomPick(IMPORTANCE_VIDEO_IDS);
+  const randomHydro = useRandomPick(HYDRATION_VIDEO_IDS);
+  // A "Continuar" link reopens the video that was being watched.
+  const importanceVideo = wanted && IMPORTANCE_VIDEO_IDS.includes(wanted) ? wanted : randomImportance;
+  const hydroVideo = wanted && HYDRATION_VIDEO_IDS.includes(wanted) ? wanted : randomHydro;
+  const remember = (videoId: string | undefined, title: string) => {
+    if (!videoId) return;
+    recordRecent({
+      id: videoId,
+      kind: 'talk',
+      title,
+      category: t('nav_water'),
+      href: videoHref(pathname, videoId),
+      categoryHref: pathname,
+    });
+  };
 
   const change = (delta: number) => {
     const next = glasses + delta;
@@ -36,12 +60,7 @@ export default function WaterScreen() {
 
   return (
     <ScreenScroll background={COLOR}>
-      <HintCarousel
-        hintKeys={HINT_KEYS}
-        intervalMs={5500}
-        variant="light"
-        color={COLOR}
-      />
+      <DayBar date={date} color={COLOR} calendarSection="water" />
       <SectionTitle>{t('water_daily_label')}</SectionTitle>
       <CounterCard
         color={COLOR}
@@ -52,10 +71,12 @@ export default function WaterScreen() {
       />
       <VideoCard
         videoId={importanceVideo}
+        onPlay={() => remember(importanceVideo, t('water_importance_label'))}
         header={<CardTitle color={COLOR}>{t('water_importance_label')}</CardTitle>}
       />
       <VideoCard
         videoId={hydroVideo}
+        onPlay={() => remember(hydroVideo, t('water_hydro'))}
         header={
           <Checkbox
             checked={hydro}
@@ -65,6 +86,12 @@ export default function WaterScreen() {
             labelStyle={{ color: COLOR }}
           />
         }
+      />
+      <HealthTip
+        section="water"
+        hintKeys={HINT_KEYS}
+        variant="light"
+        color={COLOR}
       />
     </ScreenScroll>
   );

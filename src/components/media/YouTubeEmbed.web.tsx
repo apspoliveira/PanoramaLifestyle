@@ -3,13 +3,13 @@ import { StyleSheet, View } from 'react-native';
 
 import type { YouTubeEmbedProps } from './YouTubeEmbed';
 
-export function YouTubeEmbed({ videoId, height = 200, autoplay = false }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, height, autoplay = false }: YouTubeEmbedProps) {
   const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
   const autoplayParameter = autoplay ? '&autoplay=1' : '';
   const src = `${embedUrl}?playsinline=1&rel=0${autoplayParameter}`;
 
   return (
-    <View style={[styles.frame, { height }]}>
+    <View style={[styles.frame, height ? { height } : styles.ratio]}>
       {createElement('iframe', {
         src,
         title: 'YouTube video',
@@ -23,6 +23,7 @@ export function YouTubeEmbed({ videoId, height = 200, autoplay = false }: YouTub
 }
 
 const styles = StyleSheet.create({
+  ratio: { width: '100%', aspectRatio: 16 / 9 },
   frame: {
     backgroundColor: '#000000',
     borderRadius: 16,

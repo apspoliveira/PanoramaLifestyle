@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Colors } from '@/theme';
+import { Type } from '@/typography';
 
 export function PrimaryButton({
   label,
@@ -8,7 +9,6 @@ export function PrimaryButton({
   color,
   height = 56,
   radius = 12,
-  fontSize = 16,
   style,
 }: {
   label: string;
@@ -16,19 +16,19 @@ export function PrimaryButton({
   color: string;
   height?: number;
   radius?: number;
-  fontSize?: number;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
     <Pressable
       role="button"
+      aria-label={label}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: color, height, borderRadius: radius, opacity: pressed ? 0.85 : 1 },
+        { backgroundColor: color, minHeight: height, borderRadius: radius, opacity: pressed ? 0.85 : 1 },
         style,
       ]}>
-      <Text style={[styles.label, { fontSize }]}>{label}</Text>
+      <Text style={styles.label}>{label}</Text>
     </Pressable>
   );
 }
@@ -41,6 +41,6 @@ const styles = StyleSheet.create({
   },
   label: {
     color: Colors.white,
-    fontWeight: '700',
+    ...Type.bodyStrong,
   },
 });

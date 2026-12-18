@@ -7,6 +7,11 @@ const hintKeys: StringKey[] = [
   'hint_temp_3',
   'hint_temp_4',
   'hint_temp_5',
+  'hint_temp_6',
+  'hint_temp_7',
+  'hint_temp_8',
+  'hint_temp_9',
+  'hint_temp_10',
 ];
 
 const checklistItems: ChecklistItem[] = [
@@ -26,7 +31,6 @@ export default function TemperanceScreen() {
       section="temperance"
       dark
       hintKeys={hintKeys}
-      hintIntervalMs={6000}
       hintVariant="dark"
       sectionTitleKey="temp_section"
       items={checklistItems}

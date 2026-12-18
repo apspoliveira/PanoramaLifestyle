@@ -3,6 +3,8 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useI18n } from '@/i18n';
+
 import { YouTubeEmbed } from './YouTubeEmbed';
 
 /**
@@ -12,26 +14,31 @@ import { YouTubeEmbed } from './YouTubeEmbed';
 export function LazyYouTube({
   videoId,
   title,
-  height = 200,
+  onPlay,
 }: {
   videoId: string;
   title?: string;
-  height?: number;
+  onPlay?: () => void;
 }) {
   const [playing, setPlaying] = useState(false);
   const thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-  const playLabel = title ? `Play video: ${title}` : 'Play video';
+  const { t } = useI18n();
+  const playLabel = title ? t('a11y_play_video_named', title) : t('a11y_play_video');
 
-  if (playing) return <YouTubeEmbed videoId={videoId} height={height} autoplay />;
+  if (playing) return <YouTubeEmbed videoId={videoId} autoplay />;
 
   return (
     <Pressable
       role="button"
       aria-label={playLabel}
-      onPress={() => setPlaying(true)}
-      style={[styles.frame, { height }]}>
+      onPress={() => {
+        setPlaying(true);
+        onPlay?.();
+      }}
+      style={styles.frame}>
       <Image
         source={{ uri: thumbnailUrl }}
+        alt=""
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         transition={200}
@@ -47,6 +54,7 @@ export function LazyYouTube({
 
 const styles = StyleSheet.create({
   frame: {
+    aspectRatio: 16 / 9,
     backgroundColor: '#000000',
     borderRadius: 16,
     overflow: 'hidden',

@@ -40,7 +40,8 @@
           "color": "#9C27B0",
           "defaultChannel": "NEWSTART_Notifications"
         }
-      ]
+      ],
+      "expo-video"
     ],
     "scheme": "newstart"
   }

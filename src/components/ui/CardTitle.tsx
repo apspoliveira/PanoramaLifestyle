@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
+import { Type } from '@/typography';
+
 
 interface CardTitleProps {
   children: ReactNode;
@@ -8,15 +10,9 @@ interface CardTitleProps {
 }
 
 export function CardTitle({ children, color, style }: CardTitleProps) {
-  return <Text style={[styles.title, { color }, style]}>{children}</Text>;
+  return <Text role="heading" aria-level={3} style={[styles.title, { color: color }, style]}>{children}</Text>;
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: 12,
-  },
+  title: { ...Type.label, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12 },
 });

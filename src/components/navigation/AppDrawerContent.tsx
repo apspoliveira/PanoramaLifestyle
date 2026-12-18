@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { useProfile } from '@/services/profile';
 import { Colors, DRAWER_SECTIONS, SECTIONS, sectionById, type Section } from '@/theme';
 import { Icon } from '@/components/ui';
+import { Type } from '@/typography';
 
 const INACTIVE_ICON_COLOR = '#49454F';
 const INACTIVE_LABEL_COLOR = '#1C1B1F';
@@ -36,6 +37,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
         )}
         activeTintColor={section.color}
         inactiveTintColor={INACTIVE_LABEL_COLOR}
+        labelStyle={Type.bodyStrong}
         activeBackgroundColor={`${section.color}1F`}
         onPress={() => {
           props.navigation.navigate(section.id, { from: undefined });
@@ -97,17 +99,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.hintCardBg,
     padding: 24,
   },
-  name: {
-    color: Colors.textHigh,
-    fontSize: 20,
-    fontWeight: '700',
-    marginTop: 12,
-  },
-  stats: {
-    color: Colors.textMiddle,
-    fontSize: 13,
-    marginTop: 4,
-  },
+  name: { ...Type.lead, color: Colors.textHigh,
+    
+    marginTop: 12 },
+  stats: { ...Type.caption, color: Colors.textMiddle,
+    marginTop: 4 },
   items: {
     paddingHorizontal: 12,
     paddingTop: 8,
@@ -117,11 +113,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#CAC4D0',
     marginVertical: 8,
   },
-  subheader: {
-    color: INACTIVE_ICON_COLOR,
-    fontSize: 14,
-    fontWeight: '600',
+  subheader: { ...Type.label, color: INACTIVE_ICON_COLOR,
+    
     marginStart: 16,
-    marginVertical: 12,
-  },
+    marginVertical: 12 },
 });

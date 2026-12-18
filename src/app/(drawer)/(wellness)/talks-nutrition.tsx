@@ -8,6 +8,11 @@ const hintKeys: StringKey[] = [
   'hint_nutr_4',
   'hint_nutr_5',
   'hint_nutr_6',
+  'hint_nutr_7',
+  'hint_nutr_8',
+  'hint_nutr_9',
+  'hint_nutr_10',
+  'hint_nutr_11',
 ];
 
 // The playlist currently has no entry numbered 17.
@@ -107,7 +112,6 @@ export default function TalksNutritionScreen() {
     <ChecklistScreen
       section="nutrition"
       hintKeys={hintKeys}
-      hintIntervalMs={5500}
       hintVariant="light"
       sectionTitleKey="nutrition_section"
       items={checklistItems}

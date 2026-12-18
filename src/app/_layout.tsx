@@ -1,3 +1,11 @@
+import { Caudex_400Regular, Caudex_400Regular_Italic, Caudex_700Bold } from '@expo-google-fonts/caudex';
+import {
+  NunitoSans_400Regular,
+  NunitoSans_500Medium,
+  NunitoSans_600SemiBold,
+  NunitoSans_700Bold,
+} from '@expo-google-fonts/nunito-sans';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -11,6 +19,19 @@ import { ProfileProvider } from '@/services/profile';
 configureNotifications();
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Caudex_400Regular,
+    Caudex_400Regular_Italic,
+    Caudex_700Bold,
+    NunitoSans_400Regular,
+    NunitoSans_500Medium,
+    NunitoSans_600SemiBold,
+    NunitoSans_700Bold,
+  });
+
+  // Wait for the fonts so text doesn't flash in the system font; a load error falls back to it.
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

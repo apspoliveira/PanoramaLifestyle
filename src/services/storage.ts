@@ -45,6 +45,9 @@ export async function getBool(key: string): Promise<boolean> {
 export const setNumber = (key: string, value: number) => setString(key, String(value));
 export const setBool = (key: string, value: boolean) => setString(key, value ? 'true' : 'false');
 
+/** Hooks on the same key stay in sync, so a summary can follow a checkbox on the same screen. */
+const listeners = new Map<string, Set<(value: unknown) => void>>();
+
 function useStored<T>(
   key: string,
   initial: T,
@@ -57,8 +60,13 @@ function useStored<T>(
     let active = true;
     setValue(initial);
     read(key).then((v) => active && setValue(v));
+    const listener = (next: unknown) => setValue(next as T);
+    const set = listeners.get(key) ?? new Set();
+    set.add(listener);
+    listeners.set(key, set);
     return () => {
       active = false;
+      set.delete(listener);
     };
     // `initial`, `read` are stable per call site; reload only when the key changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,6 +75,7 @@ function useStored<T>(
   const update = useCallback(
     (next: T) => {
       setValue(next);
+      listeners.get(key)?.forEach((listener) => listener(next));
       write(key, next);
     },
     [key, write],

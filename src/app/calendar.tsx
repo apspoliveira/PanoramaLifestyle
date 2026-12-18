@@ -7,6 +7,7 @@ import { Card, PrimaryButton } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { Colors, SECTIONS } from '@/theme';
 import { fromIsoDate, toIsoDate, today } from '@/utils/dates';
+import { Type } from '@/typography';
 
 /** Activity_Calendar: pick a day and return to the originating pillar with that date. */
 export default function CalendarScreen() {
@@ -51,7 +52,7 @@ export default function CalendarScreen() {
         <Pressable role="button" onPress={cancel} style={styles.textButton}>
           <Text style={[styles.textButtonLabel, { color: section.color }]}>{t('button_text_cancel')}</Text>
         </Pressable>
-        <PrimaryButton label={t('button_confirm')} onPress={confirm} color={section.color} height={48} radius={24} fontSize={15} />
+        <PrimaryButton label={t('button_confirm')} onPress={confirm} color={section.color} height={48} radius={24} />
       </View>
     </ScrollView>
   );
@@ -62,5 +63,5 @@ const styles = StyleSheet.create({
   content: { padding: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 16 },
   textButton: { paddingHorizontal: 16, height: 48, justifyContent: 'center' },
-  textButtonLabel: { fontSize: 15, fontWeight: '700' },
+  textButtonLabel: { ...Type.bodyStrong },
 });

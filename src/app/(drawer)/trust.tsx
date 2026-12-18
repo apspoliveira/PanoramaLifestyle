@@ -9,6 +9,11 @@ const hintKeys: StringKey[] = [
   'hint_trust_3',
   'hint_trust_4',
   'hint_trust_5',
+  'hint_trust_6',
+  'hint_trust_7',
+  'hint_trust_8',
+  'hint_trust_9',
+  'hint_trust_10',
 ];
 
 const checklistItems: ChecklistItem[] = [
@@ -27,10 +32,8 @@ export default function TrustScreen() {
     <ChecklistScreen
       section="trust"
       hintKeys={hintKeys}
-      hintIntervalMs={6000}
       hintVariant="translucent"
       sectionTitleKey="trust_section"
-      labelSize={16}
       header={<BibleVerseCard color={Colors.trust} />}
       items={checklistItems}
     />

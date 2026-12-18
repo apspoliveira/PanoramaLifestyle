@@ -53,7 +53,13 @@ export const pt = {
   "profile_stats_format": "%1$d anos | %2$s kg | %3$s cm",
   "title_general_data": "Dados Gerais",
   "user_default": "Utilizador",
-  "video_soon": "Vídeo brevemente disponível."
+  "video_soon": "Vídeo brevemente disponível.",
+  "a11y_play_video": "Reproduzir vídeo",
+  "a11y_play_video_named": "Reproduzir vídeo: %s",
+  "a11y_decrease": "Diminuir",
+  "a11y_increase": "Aumentar",
+  "a11y_hour": "Hora",
+  "a11y_minute": "Minuto"
 };
 
 export const en = {
@@ -111,5 +117,11 @@ export const en = {
   "profile_stats_format": "%1$d years | %2$s kg | %3$s cm",
   "title_general_data": "General Data",
   "user_default": "User",
-  "video_soon": "Video available soon."
+  "video_soon": "Video available soon.",
+  "a11y_play_video": "Play video",
+  "a11y_play_video_named": "Play video: %s",
+  "a11y_decrease": "Decrease",
+  "a11y_increase": "Increase",
+  "a11y_hour": "Hour",
+  "a11y_minute": "Minute"
 };
