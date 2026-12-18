@@ -1,4 +1,4 @@
-import { WorkoutDone, WorkoutSummary, WorkoutTracker } from '@/components/wellness/WorkoutTracker';
+import { WorkoutSummary } from '@/components/wellness/WorkoutTracker';
 import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import type { StringKey } from '@/i18n/strings';
 
@@ -127,13 +127,8 @@ export default function WorkoutScreen() {
   return (
     <ChecklistScreen
       section="workout"
-      header={
-        <>
-          <WorkoutSummary />
-          <WorkoutTracker />
-        </>
-      }
-      footer={<WorkoutDone />}
+      habitSummary={false}
+      header={<WorkoutSummary />}
       hintKeys={hintKeys}
       hintVariant="light"
       sectionTitleKey="workout_section"

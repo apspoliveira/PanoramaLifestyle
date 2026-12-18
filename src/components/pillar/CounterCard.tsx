@@ -1,83 +1,97 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useI18n } from '@/i18n';
 import { Card } from '@/components/ui';
-import { Colors } from '@/theme';
-import { Type } from '@/typography';
+import { useI18n } from '@/i18n';
+import { Fonts, Type } from '@/typography';
+
+type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
 
 interface CounterCardProps {
   color: string;
-  value: string;
-  goal: string;
+  icon: IconName;
+  /** Eyebrow above the number (e.g. "Hidratação diária"). */
+  title: string;
+  value: number;
+  goal: number;
+  /** Unit shown after the goal ("copos", "min"). */
+  unit: string;
   onMinus: () => void;
   onPlus: () => void;
 }
 
-/** Big number with −/+ buttons (Fragment_Water glasses, Fragment_Sun minutes). */
-export function CounterCard({ color, value, goal, onMinus, onPlus }: CounterCardProps) {
+/** Today's counter (glasses of water, minutes of sun): big number, −/+ stepper and progress towards the goal. */
+export function CounterCard({ color, icon, title, value, goal, unit, onMinus, onPlus }: CounterCardProps) {
   const { t } = useI18n();
+  const reached = value >= goal;
+
   return (
-    <Card padding={24} style={styles.counter}>
-      <Text style={[styles.value, { color: color }]}>{value}</Text>
-      <View style={styles.buttons}>
-        <CounterButton label={t('a11y_decrease')} icon="remove" color={color} outlined onPress={onMinus} />
-        <CounterButton label={t('a11y_increase')} icon="add" color={color} onPress={onPlus} />
+    <Card padding={20} style={styles.card}>
+      <View style={styles.top}>
+        <View style={[styles.tile, { backgroundColor: `${color}26` }]}>
+          <MaterialIcons name={icon} size={28} color={color} />
+        </View>
+        <View style={styles.text}>
+          <Text style={styles.eyebrow} numberOfLines={2}>{title}</Text>
+          <View style={styles.valueRow}>
+            <Text style={styles.value}>{value}</Text>
+            <Text style={styles.goal}>{`/ ${goal} ${unit}`}</Text>
+          </View>
+        </View>
+        <View style={[styles.stepper, { backgroundColor: `${color}1F` }]}>
+          <StepButton icon="remove" label={t('a11y_decrease')} color={color} disabled={value <= 0} onPress={onMinus} />
+          <StepButton icon="add" label={t('a11y_increase')} color={color} onPress={onPlus} />
+        </View>
       </View>
-      <Text style={styles.goal}>{goal}</Text>
+      <View style={styles.progressRow}>
+        <View
+          role="progressbar"
+          aria-valuenow={Math.min(value, goal)}
+          aria-valuemin={0}
+          aria-valuemax={goal}
+          style={styles.track}>
+          <View style={[styles.fill, { backgroundColor: color, width: `${Math.min(1, value / goal) * 100}%` }]} />
+        </View>
+        {reached && (
+          <View style={styles.reached}>
+            <MaterialIcons name="check-circle" size={16} color={color} />
+            <Text style={[styles.reachedText, { color }]}>{t('tracker_goal_reached_short')}</Text>
+          </View>
+        )}
+      </View>
     </Card>
   );
 }
 
-function CounterButton({
-  label,
-  icon,
-  color,
-  outlined = false,
-  onPress,
-}: {
-  label: string;
-  icon: 'add' | 'remove';
-  color: string;
-  outlined?: boolean;
-  onPress: () => void;
-}) {
+function StepButton({ icon, label, color, disabled = false, onPress }: { icon: 'add' | 'remove'; label: string; color: string; disabled?: boolean; onPress: () => void }) {
   return (
     <Pressable
       role="button"
       aria-label={label}
+      aria-disabled={disabled}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.round,
-        outlined && styles.outlined,
-        outlined ? { borderColor: color } : { backgroundColor: color, marginStart: 32 },
-        { opacity: pressed ? (outlined ? 0.7 : 0.85) : 1 },
-      ]}>
-      <MaterialIcons name={icon} size={30} color={outlined ? color : Colors.white} />
+      hitSlop={4}
+      style={({ pressed }) => [styles.step, disabled && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}>
+      <MaterialIcons name={icon} size={24} color={color} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  counter: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  value: { ...Type.display },
-  buttons: {
-    flexDirection: 'row',
-    marginTop: 24,
-  },
-  round: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  outlined: {
-    borderWidth: 1.5,
-  },
-  goal: { ...Type.caption, color: Colors.textLow,
-    marginTop: 24 },
+  card: { marginBottom: 16 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tile: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1 },
+  eyebrow: { ...Type.eyebrow, color: '#49454F' },
+  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 2 },
+  value: { fontFamily: Fonts.heading, fontSize: 36, lineHeight: 42, color: '#1C1B1F', fontVariant: ['tabular-nums'] },
+  goal: { ...Type.caption, color: '#49454F' },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, padding: 4, gap: 2 },
+  step: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
+  track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(0, 0, 0, 0.08)', overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4 },
+  reached: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  reachedText: { ...Type.caption },
 });

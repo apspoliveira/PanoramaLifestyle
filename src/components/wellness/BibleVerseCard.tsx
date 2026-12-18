@@ -5,9 +5,34 @@ import { useI18n, type Translate } from '@/i18n';
 import { Card } from '@/components/ui';
 import { Fonts, Type } from '@/typography';
 
-// abibliadigital.com.br (formerly used here) is down (HTTP 503, dead Heroku app).
-// bible-api.com's Almeida translation is the Portuguese source it still serves reliably.
-const VERSE_URL = 'https://bible-api.com/?random=verse&translation=almeida';
+// bible-api.com dropped its "almeida" translation and the "?random=verse" query (both now 404).
+// It still serves Almeida Revista e Corrigida (arc1911) and the Berean Standard Bible (bsb) by
+// reference, so each visit picks one of these encouraging passages at random.
+const VERSE_API = 'https://bible-api.com';
+const PASSAGES: { pt: string; en: string }[] = [
+  { pt: 'Salmos 23:1', en: 'Psalms 23:1' },
+  { pt: 'Salmos 46:1', en: 'Psalms 46:1' },
+  { pt: 'Salmos 121:1-2', en: 'Psalms 121:1-2' },
+  { pt: 'Salmos 34:8', en: 'Psalms 34:8' },
+  { pt: 'Salmos 37:5', en: 'Psalms 37:5' },
+  { pt: 'Provérbios 3:5-6', en: 'Proverbs 3:5-6' },
+  { pt: 'Isaías 41:10', en: 'Isaiah 41:10' },
+  { pt: 'Isaías 40:31', en: 'Isaiah 40:31' },
+  { pt: 'Jeremias 29:11', en: 'Jeremiah 29:11' },
+  { pt: 'Mateus 11:28', en: 'Matthew 11:28' },
+  { pt: 'Mateus 6:34', en: 'Matthew 6:34' },
+  { pt: 'João 14:27', en: 'John 14:27' },
+  { pt: 'João 3:16', en: 'John 3:16' },
+  { pt: 'Romanos 8:28', en: 'Romans 8:28' },
+  { pt: 'Romanos 12:2', en: 'Romans 12:2' },
+  { pt: 'Filipenses 4:6-7', en: 'Philippians 4:6-7' },
+  { pt: 'Filipenses 4:13', en: 'Philippians 4:13' },
+  { pt: '1 Coríntios 6:19-20', en: '1 Corinthians 6:19-20' },
+  { pt: '3 João 1:2', en: '3 John 1:2' },
+  { pt: '1 Pedro 5:7', en: '1 Peter 5:7' },
+  { pt: 'Hebreus 11:1', en: 'Hebrews 11:1' },
+  { pt: 'Josué 1:9', en: 'Joshua 1:9' },
+];
 
 type VerseState =
   | { status: 'loading' }
@@ -16,14 +41,20 @@ type VerseState =
 
 /** "Daily inspiration" card from Fragment_Trust: random verse with a fallback. */
 export function BibleVerseCard({ color }: { color: string }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [verse, setVerse] = useState<VerseState>({ status: 'loading' });
 
   useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
-    fetch(VERSE_URL, { signal: controller.signal })
+    const passage = PASSAGES[Math.floor(Math.random() * PASSAGES.length)];
+    const url =
+      language === 'en'
+        ? `${VERSE_API}/${encodeURIComponent(passage.en)}?translation=bsb`
+        : `${VERSE_API}/${encodeURIComponent(passage.pt)}?translation=arc1911`;
+
+    fetch(url, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -32,7 +63,7 @@ export function BibleVerseCard({ color }: { color: string }) {
         if (typeof json?.text !== 'string' || typeof json?.reference !== 'string') {
           throw new Error('Unexpected response');
         }
-        setVerse({ status: 'loaded', text: json.text.trim(), reference: json.reference });
+        setVerse({ status: 'loaded', text: json.text.replace(/\s+/g, ' ').trim(), reference: json.reference });
       })
       .catch(() => setVerse({ status: 'failed' }))
       .finally(() => clearTimeout(timeout));
@@ -41,7 +72,7 @@ export function BibleVerseCard({ color }: { color: string }) {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, []);
+  }, [language]);
 
   const { text, reference } = getVerseDisplay(verse, t);
 

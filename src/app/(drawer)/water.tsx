@@ -1,4 +1,6 @@
 import { useLocalSearchParams, usePathname } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { HealthTip } from '@/components/wellness/HealthTip';
 import { CounterCard, VideoCard } from '@/components/pillar';
@@ -12,6 +14,7 @@ import { tapFeedback } from '@/utils/haptics';
 import type { StringKey } from '@/i18n/strings';
 
 const COLOR = Colors.water;
+const GOAL_GLASSES = 8;
 const HINT_KEYS: StringKey[] = [
   'hint_water_1',
   'hint_water_2',
@@ -32,6 +35,8 @@ export default function WaterScreen() {
   const date = useDateParam();
   const [glasses, setGlasses] = useStoredNumber(dailyKey('water_glasses', date));
   const [hydro, setHydro] = useStoredBool(dailyKey('water_hydro', date));
+  const [width, setWidth] = useState(0);
+  const wide = width >= 560;
   const pathname = usePathname();
   const { video: wanted } = useLocalSearchParams<{ video?: string }>();
   const randomImportance = useRandomPick(IMPORTANCE_VIDEO_IDS);
@@ -60,39 +65,52 @@ export default function WaterScreen() {
 
   return (
     <ScreenScroll background={COLOR}>
-      <DayBar date={date} color={COLOR} calendarSection="water" />
-      <SectionTitle>{t('water_daily_label')}</SectionTitle>
-      <CounterCard
-        color={COLOR}
-        value={t(glasses === 1 ? 'water_glass_format' : 'water_glasses_format', glasses)}
-        goal={t('water_goal')}
-        onMinus={() => change(-1)}
-        onPlus={() => change(1)}
-      />
-      <VideoCard
-        videoId={importanceVideo}
-        onPlay={() => remember(importanceVideo, t('water_importance_label'))}
-        header={<CardTitle color={COLOR}>{t('water_importance_label')}</CardTitle>}
-      />
-      <VideoCard
-        videoId={hydroVideo}
-        onPlay={() => remember(hydroVideo, t('water_hydro'))}
-        header={
-          <Checkbox
-            checked={hydro}
-            onToggle={setHydro}
-            color={COLOR}
-            label={t('water_hydro')}
-            labelStyle={{ color: COLOR }}
-          />
-        }
-      />
-      <HealthTip
-        section="water"
-        hintKeys={HINT_KEYS}
-        variant="light"
-        color={COLOR}
-      />
+      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+        <DayBar date={date} color={COLOR} calendarSection="water" />
+        <SectionTitle>{t('water_daily_label')}</SectionTitle>
+        <CounterCard
+          color={COLOR}
+          icon="water-drop"
+          title={t('water_drink')}
+          value={glasses}
+          goal={GOAL_GLASSES}
+          unit={t('water_unit')}
+          onMinus={() => change(-1)}
+          onPlus={() => change(1)}
+        />
+        <SectionTitle>{t('videos_title')}</SectionTitle>
+        <View style={styles.grid}>
+          <View style={wide ? styles.cellWide : styles.cellFull}>
+            <VideoCard
+              videoId={importanceVideo}
+              onPlay={() => remember(importanceVideo, t('water_importance_label'))}
+              header={<CardTitle color={COLOR}>{t('water_importance_label')}</CardTitle>}
+            />
+          </View>
+          <View style={wide ? styles.cellWide : styles.cellFull}>
+            <VideoCard
+              videoId={hydroVideo}
+              onPlay={() => remember(hydroVideo, t('water_hydro'))}
+              header={
+                <Checkbox
+                  checked={hydro}
+                  onToggle={setHydro}
+                  color={COLOR}
+                  label={t('water_hydro')}
+                  labelStyle={{ color: COLOR }}
+                />
+              }
+            />
+          </View>
+        </View>
+        <HealthTip section="water" hintKeys={HINT_KEYS} variant="light" color={COLOR} />
+      </View>
     </ScreenScroll>
   );
 }
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
+  cellFull: { width: '100%' },
+  cellWide: { width: '48.5%' },
+});

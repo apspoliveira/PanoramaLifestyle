@@ -51,6 +51,8 @@ interface Props {
   /** Workout/Temperance use the dark navy "pro max" look. */
   dark?: boolean;
   header?: ReactNode;
+  /** Show the habits summary card above the videos (the exercise screen has its own summary). */
+  habitSummary?: boolean;
   /** Shown after the last item. */
   footer?: ReactNode;
 }
@@ -64,6 +66,7 @@ export function ChecklistScreen({
   items,
   dark = false,
   header,
+  habitSummary = true,
   footer,
 }: Props) {
   const { t } = useI18n();
@@ -84,7 +87,8 @@ export function ChecklistScreen({
     <ScreenScroll background={dark ? Colors.darkNavyBg : color}>
       <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <DayBar date={date} color={color} calendarSection={calendarSection} />
-        {header ?? (
+        {header}
+        {habitSummary && (
           <HabitSummary
             date={date}
             color={color}

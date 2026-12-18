@@ -8,6 +8,7 @@ export const pt = {
   "water_importance_label": "IMPORTÂNCIA DA HIDRATAÇÃO",
   "water_morning": "Beba 2 copos ao acordar",
   "water_pure": "Escolha água pura em vez de bebidas açucaradas",
+  "water_unit": "copos",
   "water_title": "Água Pura"
 };
 
@@ -21,5 +22,6 @@ export const en = {
   "water_importance_label": "IMPORTANCE OF HYDRATION",
   "water_morning": "Drink 2 glasses on waking",
   "water_pure": "Choose pure water instead of sugary drinks",
+  "water_unit": "glasses",
   "water_title": "Pure Water"
 };
