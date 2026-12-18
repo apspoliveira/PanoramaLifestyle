@@ -1,10 +1,19 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-export function ScreenScroll({ background, children }: { background: string; children: ReactNode }) {
+export function ScreenScroll({
+  background,
+  children,
+  keyboardShouldPersistTaps,
+}: {
+  background: string;
+  children: ReactNode;
+  keyboardShouldPersistTaps?: 'always' | 'never' | 'handled';
+}) {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: background }}
+      keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       contentContainerStyle={styles.content}>
       <View style={styles.inner}>{children}</View>
     </ScrollView>

@@ -1,4 +1,7 @@
 export const pt = {
+  "home_all": "Tudo",
+  "home_today_title": "Hoje",
+  "home_habits_short": "Hábitos",
   "home_close": "Fechar",
   "home_conversations": "Conversas",
   "home_empty_conversations": "Ainda não viste nenhuma conversa.",
@@ -9,6 +12,7 @@ export const pt = {
   "home_explore": "Explorar",
   "home_first": "Ver primeiro",
   "home_greeting": "Olá, %1$s!",
+  "home_resume": "Continuar onde ficou",
   "home_hero": "Tudo o que precisas\npara cuidar de ti.",
   "home_nutrition": "Nutrição",
   "home_notifications": "Notificações",
@@ -17,6 +21,9 @@ export const pt = {
 };
 
 export const en = {
+  "home_all": "All",
+  "home_today_title": "Today",
+  "home_habits_short": "Habits",
   "home_close": "Close",
   "home_conversations": "Talks",
   "home_empty_conversations": "You haven't watched any talk yet.",
@@ -27,6 +34,7 @@ export const en = {
   "home_explore": "Explore",
   "home_first": "Featured",
   "home_greeting": "Hello, %1$s!",
+  "home_resume": "Pick up where you left off",
   "home_hero": "Everything you need\nto take care of yourself.",
   "home_nutrition": "Nutrition",
   "home_notifications": "Notifications",

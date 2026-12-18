@@ -7,15 +7,17 @@ import { useDateParam } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
 import { dailyKey, getNumber, useStoredBool, useStoredNumber } from '@/services/storage';
 import { sectionById } from '@/theme';
-import { Type } from '@/typography';
+import { Fonts, Type } from '@/typography';
 import { formatDate, parseDate } from '@/utils/dates';
 
 const COLOR = sectionById('workout').color;
-const WALK_PREFIX = 'workout_walk_mins';
+export const WALK_PREFIX = 'workout_walk_mins';
 const WEIGHTS_PREFIX = 'workout_weights_mins';
 const COMPANY_PREFIX = 'workout_walk_company';
-const WALK_GOAL = 30;
+export const WALK_GOAL = 30;
 const WEIGHTS_GOAL = 20;
+/** Upper limit per day, so a mistyped tap cannot pile up absurd totals. */
+const MAX_MINUTES = 180;
 /** Same prefixes as the checklist cards of the exercise screens. */
 const HABIT_PREFIXES = ['workout_strength', 'workout_cardio', 'workout_flexibility'] as const;
 
@@ -107,24 +109,32 @@ export function WorkoutTracker() {
         <View style={styles.divider} />
         <Checkbox checked={company} onToggle={setCompany} color={COLOR} label={t('tracker_company')} labelStyle={styles.companyLabel} />
 
-        {activeDays.length > 0 && (
-          <View style={styles.week}>
-            <Text style={styles.weekTitle}>{t('tracker_week')}</Text>
+      </Card>
+
+      {activeDays.length > 0 && (
+        <>
+          <SectionTitle>{t('tracker_week')}</SectionTitle>
+          <Card padding={16} style={styles.card}>
             <View style={styles.chart}>
               {week.map((day, index) => (
                 <View key={index} style={styles.barColumn}>
                   <View style={styles.barTrack}>
-                    <View style={[styles.bar, { height: `${Math.max(4, (day.minutes / max) * 100)}%`, backgroundColor: COLOR }]} />
+                    <View
+                      style={[
+                        styles.bar,
+                        { height: `${Math.max(4, (day.minutes / max) * 100)}%`, backgroundColor: COLOR, opacity: index === 6 ? 1 : 0.55 },
+                      ]}
+                    />
                   </View>
-                  <Text style={styles.barValue}>{day.minutes}</Text>
-                  <Text style={styles.barLabel}>{day.label}</Text>
+                  <Text style={[styles.barValue, index === 6 && styles.barToday]}>{day.minutes}</Text>
+                  <Text style={[styles.barLabel, index === 6 && styles.barToday]}>{day.label}</Text>
                 </View>
               ))}
             </View>
             <Text style={styles.average}>{t('tracker_week_avg', average)}</Text>
-          </View>
-        )}
-      </Card>
+          </Card>
+        </>
+      )}
     </View>
   );
 }
@@ -166,27 +176,32 @@ function Row({ label, goalText, value, goal, onChange }: { label: string; goalTe
     <View>
       <View style={styles.rowTop}>
         <Text style={styles.rowLabel}>{label}</Text>
-        <Text style={styles.value}>{t('tracker_minutes_of', value, goal)}</Text>
+        <View style={styles.valueWithCheck}>
+          {value >= goal && <MaterialIcons name="check-circle" size={18} color={COLOR} />}
+          <Text style={styles.value}>{t('tracker_minutes_of', value, goal)}</Text>
+        </View>
       </View>
       <Text style={styles.rowGoal}>{goalText}</Text>
       <ProgressBar value={value} goal={goal} thin />
       <View style={styles.steps}>
-        <Step text="−5" label={t('tracker_undo')} onPress={() => onChange(Math.max(0, value - 5))} outlined />
+        <Step text="−5" label={t('tracker_undo')} onPress={() => onChange(Math.max(0, value - 5))} outlined disabled={value <= 0} />
         {[5, 15, 30].map((amount) => (
-          <Step key={amount} text={`+${amount}`} label={`+${amount} min`} onPress={() => onChange(value + amount)} />
+          <Step key={amount} text={`+${amount}`} label={`+${amount} min`} onPress={() => onChange(Math.min(MAX_MINUTES, value + amount))} disabled={value >= MAX_MINUTES} />
         ))}
       </View>
     </View>
   );
 }
 
-function Step({ text, label, onPress, outlined }: { text: string; label: string; onPress: () => void; outlined?: boolean }) {
+function Step({ text, label, onPress, outlined, disabled }: { text: string; label: string; onPress: () => void; outlined?: boolean; disabled?: boolean }) {
   return (
     <Pressable
       role="button"
       aria-label={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.step, outlined ? { borderColor: COLOR, borderWidth: 1.5 } : { backgroundColor: COLOR }, pressed && { opacity: 0.8 }]}>
+      disabled={disabled}
+      aria-disabled={disabled}
+      style={({ pressed }) => [styles.step, disabled && { opacity: 0.4 }, outlined ? { borderColor: COLOR, borderWidth: 1.5 } : { backgroundColor: COLOR }, pressed && { opacity: 0.8 }]}>
       <Text style={[styles.stepText, { color: outlined ? COLOR : '#FFFFFF' }]}>{text}</Text>
     </Pressable>
   );
@@ -213,6 +228,7 @@ const styles = StyleSheet.create({
   rowTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   rowLabel: { ...Type.bodyStrong, color: '#1C1B1F' },
   value: { ...Type.label, color: '#1C1B1F', fontVariant: ['tabular-nums'] },
+  valueWithCheck: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   rowGoal: { ...Type.caption, color: '#49454F' },
   steps: { flexDirection: 'row', gap: 8, marginTop: 12 },
   step: { flex: 1, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
@@ -221,10 +237,11 @@ const styles = StyleSheet.create({
   companyLabel: { color: '#1C1B1F', textTransform: 'none' },
   week: { marginTop: 12 },
   weekTitle: { ...Type.eyebrow, color: '#49454F', marginBottom: 12 },
-  chart: { flexDirection: 'row', gap: 8, height: 120 },
+  chart: { flexDirection: 'row', gap: 8, height: 110 },
   barColumn: { flex: 1, alignItems: 'center' },
   barTrack: { flex: 1, width: '100%', justifyContent: 'flex-end', alignItems: 'center' },
-  bar: { width: '60%', borderRadius: 6 },
+  bar: { width: '100%', maxWidth: 36, borderRadius: 6 },
+  barToday: { fontFamily: Fonts.bold, color: '#1C1B1F' },
   barValue: { ...Type.micro, color: '#1C1B1F', marginTop: 4, fontVariant: ['tabular-nums'] },
   barLabel: { ...Type.micro, color: '#49454F' },
   average: { ...Type.caption, color: '#49454F', marginTop: 10 },

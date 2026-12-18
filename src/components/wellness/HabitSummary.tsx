@@ -50,7 +50,7 @@ function HabitRow({ habit, date, color }: { habit: HabitRef; date: string; color
   );
 }
 
-function useDoneCount(habits: HabitRef[], date: string): number {
+export function useDoneCount(habits: HabitRef[], date: string): number {
   // The number of habits is fixed per screen, so calling the hook in a loop is stable.
   let count = 0;
   for (const habit of habits) {

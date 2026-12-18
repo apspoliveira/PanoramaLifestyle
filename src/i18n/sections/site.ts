@@ -25,8 +25,9 @@ export const pt = {
   "tracker_all_done": "Concluiu os %1$d exercícios de hoje. Bom trabalho!",
   "tracker_remaining": "Faltam %1$d exercícios para completar o dia.",
   "tracker_week_avg": "Média de %1$d min nos dias com caminhada",
+  "date_yesterday": "Ontem",
   "habits_title": "Hábitos de hoje",
-  "habits_count": "%1$d de %2$d feitos",
+  "habits_count": "%1$d/%2$d feitos",
   "tracker_undo": "Menos 5 minutos"
 };
 
@@ -57,7 +58,8 @@ export const en = {
   "tracker_all_done": "You did all %1$d exercises today. Well done!",
   "tracker_remaining": "%1$d exercises left to complete the day.",
   "tracker_week_avg": "Average of %1$d min on walking days",
+  "date_yesterday": "Yesterday",
   "habits_title": "Today's habits",
-  "habits_count": "%1$d of %2$d done",
+  "habits_count": "%1$d/%2$d done",
   "tracker_undo": "Minus 5 minutes"
 };

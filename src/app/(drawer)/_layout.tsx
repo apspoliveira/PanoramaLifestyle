@@ -24,6 +24,8 @@ type BottomTab = {
   href: `/${string}`;
   labelKey: 'nav_home' | 'nav_talks' | 'nav_meal' | 'nav_exercise' | 'nav_settings';
   icon: TabIcon;
+  /** Filled variant shown while the tab is selected. */
+  activeIcon: TabIcon;
   color: string;
 };
 
@@ -33,6 +35,7 @@ const TABS: BottomTab[] = [
     href: '/home',
     labelKey: 'nav_home',
     icon: 'home-outline',
+    activeIcon: 'home',
     color: Colors.home,
   },
   {
@@ -40,6 +43,7 @@ const TABS: BottomTab[] = [
     href: '/talks',
     labelKey: 'nav_talks',
     icon: 'chat-outline',
+    activeIcon: 'chat',
     color: Colors.talks,
   },
   {
@@ -47,6 +51,7 @@ const TABS: BottomTab[] = [
     href: '/nutrition',
     labelKey: 'nav_meal',
     icon: 'silverware-fork-knife',
+    activeIcon: 'silverware-fork-knife',
     color: Colors.nutrition,
   },
   {
@@ -54,6 +59,7 @@ const TABS: BottomTab[] = [
     href: '/workout',
     labelKey: 'nav_exercise',
     icon: 'dumbbell',
+    activeIcon: 'dumbbell',
     color: Colors.workout,
   },
   {
@@ -61,6 +67,7 @@ const TABS: BottomTab[] = [
     href: '/settings',
     labelKey: 'nav_settings',
     icon: 'cog-outline',
+    activeIcon: 'cog',
     color: Colors.settings,
   },
 ];
@@ -69,19 +76,22 @@ function BottomTabButton({
   children,
   isFocused,
   icon,
+  activeIcon,
   activeColor,
+  forceFocused = false,
   ...props
-}: TabTriggerSlotProps & { icon: TabIcon; activeColor: string }) {
+}: TabTriggerSlotProps & { icon: TabIcon; activeIcon: TabIcon; activeColor: string; forceFocused?: boolean }) {
+  const focused = isFocused || forceFocused;
   return (
     <Pressable
       {...props}
       accessibilityRole="tab"
-      accessibilityState={{ selected: isFocused }}
+      accessibilityState={{ selected: focused }}
       style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}>
-      <View style={[styles.icon, isFocused && styles.activeIcon]}>
-        <MaterialCommunityIcons name={icon} size={22} color={isFocused ? activeColor : '#77776E'} />
+      <View style={[styles.icon, focused && { backgroundColor: `${activeColor}26` }]}>
+        <MaterialCommunityIcons name={focused ? activeIcon : icon} size={24} color={focused ? activeColor : '#77776E'} />
       </View>
-      <Text style={[styles.tabLabel, isFocused && styles.activeLabel, isFocused && { color: activeColor }]}>{children}</Text>
+      <Text style={[styles.tabLabel, focused && styles.activeLabel, focused && { color: activeColor }]}>{children}</Text>
     </Pressable>
   );
 }
@@ -124,7 +134,12 @@ export default function DrawerLayout() {
         <TabList style={[styles.tabList, { bottom: Math.max(insets.bottom, 16) }]}>
           {TABS.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <BottomTabButton icon={tab.icon} activeColor={tab.color}>{t(tab.labelKey)}</BottomTabButton>
+              <BottomTabButton
+                icon={tab.icon}
+                activeIcon={tab.activeIcon}
+                activeColor={tab.color}
+                // Pillar screens opened from Conversas keep that tab highlighted.
+                forceFocused={tab.name === 'talks' && isTalkDetail && routeName !== 'nutrition' && routeName !== 'workout'}>{t(tab.labelKey)}</BottomTabButton>
             </TabTrigger>
           ))}
           {SECTIONS.filter((section) => !TABS.some((tab) => tab.name === section.id)).map((section) => (
@@ -157,10 +172,9 @@ const styles = StyleSheet.create({
     padding: 8,
     boxShadow: '0px 6px 32px rgba(49, 44, 24, 0.10)',
   },
-  tabButton: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 4, minHeight: 58 },
+  tabButton: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 4, minHeight: 62 },
   pressed: { opacity: 0.65 },
-  icon: { width: 42, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  activeIcon: { backgroundColor: '#F3EFDF' },
+  icon: { width: 56, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
   tabLabel: { ...Type.micro, color: '#77776E' },
   activeLabel: { color: Colors.hintCardBg, fontFamily: Fonts.bold },
   hiddenTab: { display: 'none' },

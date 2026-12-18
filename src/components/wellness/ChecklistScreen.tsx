@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { recordRecent, videoHref, type RecentKind } from '@/services/recents';
 import { dailyKey, useStoredBool } from '@/services/storage';
+import { cleanVideoTitle } from '@/utils/titles';
 import { Type } from '@/typography';
 import { Colors, sectionById, type SectionId } from '@/theme';
 import { HealthTip, type HintVariant } from './HealthTip';
@@ -173,7 +174,7 @@ function ChecklistItemCard({
         <View style={styles.videoFooter}>
           {videoTitle ? (
             <Text numberOfLines={2} style={[styles.videoTitle, { flex: 1 }]}>
-              {videoTitle}
+              {cleanVideoTitle(videoTitle)}
             </Text>
           ) : (
             <View style={{ flex: 1 }} />

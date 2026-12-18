@@ -45,6 +45,8 @@ interface Props {
   intervalMs?: number;
   /** Adds this pillar's "dicas importantes" to the rotation. */
   section?: SectionId;
+  /** Tighter padding for screens where space is at a premium. */
+  compact?: boolean;
   /** Extra tips (already translated) added to the rotation. */
   extraTips?: string[];
   variant: HintVariant;
@@ -52,7 +54,7 @@ interface Props {
 }
 
 /** Rotating "health hint" card (slide in from the left, out to the right). */
-export function HealthTip({ hintKeys, intervalMs = 5500, section, extraTips, variant, color }: Props) {
+export function HealthTip({ hintKeys, intervalMs = 5500, section, extraTips, compact = false, variant, color }: Props) {
   const { t } = useI18n();
   const tips = useMemo(
     () => [...hintKeys.map((key) => t(key)), ...(section ? rotatingTips(section) : []), ...(extraTips ?? [])],
@@ -93,7 +95,7 @@ export function HealthTip({ hintKeys, intervalMs = 5500, section, extraTips, var
 
   return (
     <View
-      style={[styles.card, { backgroundColor: variantStyle.background }]}
+      style={[styles.card, compact && styles.compact, { backgroundColor: variantStyle.background }]}
       onLayout={(event) => {
         width.current = event.nativeEvent.layout.width;
       }}>
@@ -123,6 +125,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     minHeight: 104,
   },
+  compact: { padding: 14, marginBottom: 16, minHeight: 88 },
   label: { ...Type.eyebrow, marginBottom: 8 },
   text: { ...Type.body },
 });

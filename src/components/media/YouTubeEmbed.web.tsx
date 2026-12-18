@@ -4,9 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import type { YouTubeEmbedProps } from './YouTubeEmbed';
 
 export function YouTubeEmbed({ videoId, height, autoplay = false }: YouTubeEmbedProps) {
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
+  // youtube.com (not -nocookie): the nocookie host is blocked by several browsers/extensions, leaving a black box.
+  const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
+  const origin = typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
   const autoplayParameter = autoplay ? '&autoplay=1' : '';
-  const src = `${embedUrl}?playsinline=1&rel=0${autoplayParameter}`;
+  const src = `${embedUrl}?playsinline=1&rel=0${autoplayParameter}${origin}`;
 
   return (
     <View style={[styles.frame, height ? { height } : styles.ratio]}>

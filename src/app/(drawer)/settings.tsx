@@ -1,10 +1,10 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { OutlinedInput } from '@/components/forms/OutlinedInput';
 import { useToast } from '@/components/feedback/Toast';
-import { Card, Checkbox, PrimaryButton } from '@/components/ui';
+import { Card, Icon, PrimaryButton, ScreenScroll, SectionTitle } from '@/components/ui';
 import { translate, useI18n, type Language } from '@/i18n';
 import {
   notificationsSupported,
@@ -21,9 +21,9 @@ import {
   type ReminderTimesMap,
 } from '@/services/reminders';
 import { getBool, setBool } from '@/services/storage';
-import { Colors } from '@/theme';
+import { Colors, sectionById } from '@/theme';
 import { parseDecimal, parseInteger } from '@/utils/numbers';
-import { Type } from '@/typography';
+import { Fonts, Type } from '@/typography';
 
 const COLOR = Colors.settings;
 const LANGUAGES: { code: Language; labelKey: 'lang_pt' | 'lang_en' }[] = [
@@ -72,12 +72,9 @@ export default function SettingsScreen() {
       setReminders((current) => ({ ...current, [prefKey]: false }));
       return;
     }
-    if (!notificationsSupported) {
-      toast(t('notif_unsupported'));
-      setReminders(noneEnabled());
-      return;
-    }
     setReminders((current) => ({ ...current, [prefKey]: true }));
+    // Browsers cannot schedule reminders: the choice and times are still saved, and take effect on the phone.
+    if (!notificationsSupported) return;
     if (permissionGranted.current) return;
     if (await requestNotificationPermission()) {
       permissionGranted.current = true;
@@ -111,10 +108,37 @@ export default function SettingsScreen() {
     toast(tNew('settings_saved'));
   };
 
+  const [width, setWidth] = useState(0);
+  const twoColumns = width >= 640;
+  const activeCount = REMINDERS.filter((r) => reminders[r.prefKey]).length;
+  const facts = [
+    age.trim() ? t('settings_years', Number(age) || 0) : '',
+    weight.trim() ? `${weight.trim()} kg` : '',
+    height.trim() ? `${height.trim()} cm` : '',
+  ].filter(Boolean);
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Card radius={16} style={styles.card}>
-        <Text style={styles.sectionTitle}>{t('title_general_data')}</Text>
+    <ScreenScroll background={COLOR} keyboardShouldPersistTaps="handled">
+      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <Text style={styles.intro}>{t('settings_intro')}</Text>
+
+      <SectionTitle>{t('title_general_data')}</SectionTitle>
+      <Card padding={0} style={styles.card}>
+        <View style={styles.profile}>
+          <View style={[styles.avatar, { backgroundColor: `${COLOR}26` }]}>
+            {name.trim() ? (
+              <Text style={styles.avatarText}>{name.trim().charAt(0).toUpperCase()}</Text>
+            ) : (
+              <MaterialIcons name="person" size={32} color={COLOR} />
+            )}
+          </View>
+          <View style={styles.profileText}>
+            <Text style={styles.profileName} numberOfLines={1}>{name.trim() || t('settings_no_name')}</Text>
+            {facts.length > 0 && <Text style={styles.profileFacts}>{facts.join(' · ')}</Text>}
+          </View>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.form}>
         <OutlinedInput label={t('setup_hint_name')} color={COLOR} icon="person" value={name} onChangeText={setName} />
         <View style={styles.row}>
           <OutlinedInput
@@ -142,10 +166,11 @@ export default function SettingsScreen() {
             style={styles.rowField}
           />
         </View>
+        </View>
       </Card>
 
-      <Card radius={16} style={styles.card}>
-        <Text style={styles.sectionTitle}>{t('settings_lang')}</Text>
+      <SectionTitle>{t('settings_lang')}</SectionTitle>
+      <Card style={styles.card}>
         <View role="radiogroup" style={styles.languages}>
           {LANGUAGES.map(({ code, labelKey }) => {
             const selected = selectedLanguage === code;
@@ -163,28 +188,52 @@ export default function SettingsScreen() {
         </View>
       </Card>
 
-      <Card radius={16} style={styles.card}>
-        <Text style={styles.sectionTitle}>{t('settings_notifications')}</Text>
-        {REMINDERS.map((r) => (
-          <View key={r.prefKey} style={styles.reminderRow}>
-            <Checkbox
-              checked={reminders[r.prefKey]}
-              onToggle={(checked) => toggleReminder(r.prefKey, checked)}
-              color={COLOR}
-              label={t(r.labelKey)}
-              labelStyle={styles.reminderLabel}
-            />
-            <TimeEditor
-              times={times[r.prefKey] ?? r.times}
-              color={COLOR}
-              onChange={(next) => setTimes((current) => ({ ...current, [r.prefKey]: next }))}
-            />
-          </View>
+      <SectionTitle>{`${t('settings_notifications')} · ${t('settings_reminders_active', activeCount, REMINDERS.length)}`}</SectionTitle>
+      {!notificationsSupported && <Text style={styles.note}>{t('notif_unsupported')}</Text>}
+      <View style={styles.columns}>
+        {(twoColumns
+          ? [REMINDERS.filter((_, i) => i % 2 === 0), REMINDERS.filter((_, i) => i % 2 === 1)]
+          : [REMINDERS]
+        ).map((column, columnIndex) => (
+          <Card key={columnIndex} padding={0} style={[styles.card, styles.column]}>
+            {column.map((r, index) => {
+              const { color, icon } = sectionById(r.section);
+              const enabled = reminders[r.prefKey];
+              return (
+                <View key={r.prefKey}>
+                  {index > 0 && <View style={styles.divider} />}
+                  <View style={styles.reminder}>
+                    <View style={styles.reminderHeader}>
+                      <View style={[styles.tile, { backgroundColor: `${color}26` }]}>
+                        <Icon icon={icon} size={24} color={color} />
+                      </View>
+                      <Text style={styles.reminderLabel}>{t(r.labelKey)}</Text>
+                      <Switch
+                        value={enabled}
+                        onValueChange={(checked) => toggleReminder(r.prefKey, checked)}
+                        trackColor={{ true: COLOR, false: '#CAC4D0' }}
+                        thumbColor={Colors.white}
+                        aria-label={t(r.labelKey)}
+                      />
+                    </View>
+                    {enabled && (
+                      <TimeEditor
+                        times={times[r.prefKey] ?? r.times}
+                        color={COLOR}
+                        onChange={(next) => setTimes((current) => ({ ...current, [r.prefKey]: next }))}
+                      />
+                    )}
+                  </View>
+                </View>
+              );
+            })}
+          </Card>
         ))}
-      </Card>
+      </View>
 
-      <PrimaryButton label={t('button_text_save')} onPress={save} color={COLOR} />
-    </ScrollView>
+      <PrimaryButton label={t('button_text_save')} onPress={save} color={Colors.white} textColor={COLOR} />
+      </View>
+    </ScreenScroll>
   );
 }
 
@@ -252,13 +301,22 @@ function TimeField({ value, max, label, onChange }: { value: number; max: number
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F5F7F8' },
-  content: { padding: 16, paddingBottom: 140, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  card: { marginBottom: 16 },
-  sectionTitle: { ...Type.eyebrow, color: '#49454F',
-    
-    
-    marginBottom: 12 },
+  intro: { fontFamily: Fonts.heading, fontSize: 20, lineHeight: 28, color: '#FFFFFF', marginHorizontal: 4, marginBottom: 24 },
+  form: { padding: 16 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  avatar: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: Fonts.heading, fontSize: 26, color: COLOR },
+  profileText: { flex: 1 },
+  profileName: { ...Type.title, color: '#1C1B1F' },
+  profileFacts: { ...Type.caption, color: '#49454F', marginTop: 2 },
+  note: { ...Type.caption, color: '#FFFFFF', marginBottom: 12, marginHorizontal: 4 },
+  divider: { height: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)' },
+  tile: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  reminder: { padding: 12 },
+  reminderHeader: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 48 },
+  card: { marginBottom: 24 },
+  columns: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  column: { flex: 1 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   rowField: { flexGrow: 1, flexBasis: 90 },
   languages: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
@@ -266,9 +324,8 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: COLOR, borderColor: COLOR },
   chipText: { ...Type.bodyStrong, color: '#1C1B1F' },
   chipTextSelected: { color: Colors.white },
-  reminderLabel: { ...Type.body, textTransform: 'none', color: '#1C1B1F' },
-  reminderRow: { marginBottom: 16 },
-  timeList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginStart: 38, marginTop: -4 },
+  reminderLabel: { ...Type.bodyStrong, color: '#1C1B1F', flex: 1 },
+  timeList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginStart: 58, marginTop: 4 },
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',

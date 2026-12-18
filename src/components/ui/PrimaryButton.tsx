@@ -7,6 +7,7 @@ export function PrimaryButton({
   label,
   onPress,
   color,
+  textColor = Colors.white,
   height = 56,
   radius = 12,
   style,
@@ -14,6 +15,7 @@ export function PrimaryButton({
   label: string;
   onPress: () => void;
   color: string;
+  textColor?: string;
   height?: number;
   radius?: number;
   style?: StyleProp<ViewStyle>;
@@ -28,7 +30,7 @@ export function PrimaryButton({
         { backgroundColor: color, minHeight: height, borderRadius: radius, opacity: pressed ? 0.85 : 1 },
         style,
       ]}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: textColor }]}>{label}</Text>
     </Pressable>
   );
 }
