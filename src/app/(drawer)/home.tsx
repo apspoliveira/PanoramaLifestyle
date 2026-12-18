@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Image } from 'expo-image';
+import { WeekSummary } from '@/components/home/WeekSummary';
 import { TodaySummary } from '@/components/home/TodaySummary';
 import { Card, ScreenScroll, SectionTitle } from '@/components/ui';
 import { HealthTip } from '@/components/wellness/HealthTip';
@@ -94,6 +95,7 @@ export default function HomeScreen() {
           </View>
 
           <TodaySummary titleColor={palette.ink} />
+          <WeekSummary titleColor={palette.ink} />
 
           <HealthTip hintKeys={HINTS} extraTips={ALL_PRINCIPLE_TIPS} variant="light" color={Colors.home} compact />
 

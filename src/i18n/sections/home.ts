@@ -1,6 +1,11 @@
 export const pt = {
   "home_all": "Tudo",
   "home_today_title": "Hoje",
+  "week_title": "Esta semana",
+  "week_days": "Dom,Seg,Ter,Qua,Qui,Sex,Sáb",
+  "week_streak": "%1$s dias seguidos com hábitos",
+  "week_streak_one": "1 dia com hábitos",
+  "week_streak_none": "Marca um hábito hoje para começar a sequência.",
   "home_habits_short": "Hábitos",
   "home_close": "Fechar",
   "home_conversations": "Conversas",
@@ -23,6 +28,11 @@ export const pt = {
 export const en = {
   "home_all": "All",
   "home_today_title": "Today",
+  "week_title": "This week",
+  "week_days": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+  "week_streak": "%1$s days in a row with habits",
+  "week_streak_one": "1 day with habits",
+  "week_streak_none": "Tick a habit today to start your streak.",
   "home_habits_short": "Habits",
   "home_close": "Close",
   "home_conversations": "Talks",
