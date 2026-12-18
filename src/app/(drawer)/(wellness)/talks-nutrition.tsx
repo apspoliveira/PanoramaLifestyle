@@ -1,5 +1,9 @@
+import { StyleSheet, Text } from 'react-native';
+
 import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
+import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
+import { Type } from '@/typography';
 
 const hintKeys: StringKey[] = [
   'hint_nutr_1',
@@ -26,10 +30,13 @@ const fruitVegetableVideos: ChecklistVideo[] = [
   { id: 'UQ5cwy_yFvg', title: '38. Sopa de Abóbora Crua | Rede NEWSTART' },
   { id: 'L8SSL8GH6pU', title: '34. Salada de Batata com Maionese Vegana | Rede NEWSTART' },
   { id: 'xdoX__q-9N4', title: '28. Brownies | Rede NEWSTART' },
+  { id: 'bdbe3r2CUXo', title: '24. Smoothies de Inverno | Rede NEWSTART' },
+  { id: 'uFsMb3oZvjA', title: '39. Brotos para o Pequeno Almoço | Rede NEWSTART' },
+  { id: 'Ts9_qlJO3aA', title: '40. Tarte de Tomate | Rede NEWSTART' },
+  { id: 'hXXz2w7Zah4', title: '29. Molho de Manjericão para Salada | Rede NEWSTART' },
 ];
 
 const wholeGrainVideos: ChecklistVideo[] = [
-  { id: '_N3sgIm-Bis', title: '1. Almôndegas de Flocos de Aveia e Nozes | Rede NEWSTART' },
   { id: 't4VGlc4uV5c', title: '2. Granola | Rede NEWSTART' },
   { id: 'aJE561cpG3k', title: '5. Waffles de Coco | Rede NEWSTART' },
   { id: 'cG1peSb2M3g', title: '10. Pizza Vegana | Rede NEWSTART' },
@@ -37,12 +44,10 @@ const wholeGrainVideos: ChecklistVideo[] = [
   { id: 'zWnM9v0UA6c', title: '26. Pãozinho de Batata | Rede NEWSTART' },
   { id: 'kC-PlJOqWWA', title: '46. Molho de Abacate e Tomate | Rede NEWSTART' },
   { id: 'v9Y_Q0GHrGU', title: '45. Gnocchi de Espinafres | Rede NEWSTART' },
-  { id: 'W7wdGICViHY', title: '37. Molho de Amendoim | Rede NEWSTART' },
   { id: '2cAVOtpeD7k', title: '33. Tarte de Beterraba | Rede NEWSTART' },
 ];
 
-const plantProteinVideos: ChecklistVideo[] = [
-  { id: 'YVOifFWSI44', title: '3. Patê de Amêndoa e Tomate | Rede NEWSTART' },
+const legumeVideos: ChecklistVideo[] = [
   { id: 'BA2hlHXyb5o', title: '4. Lasanha de Tofu e Espinafres | Rede NEWSTART' },
   { id: 'vxzkE80XY2I', title: '6. Hambúrgueres de Quinoa | Rede NEWSTART' },
   { id: 'Z-2yDtwxZRk', title: '7. Requeijão | Rede NEWSTART' },
@@ -55,6 +60,7 @@ const plantProteinVideos: ChecklistVideo[] = [
   { id: 'k7CJGA5NWCU', title: '43. Molho Remoulade | Rede NEWSTART' },
   { id: 'iDMVTIlMxA8', title: '32. Creme de Tangerina e Alfarroba | Rede NEWSTART' },
   { id: '-qFA2-0rLdE', title: '31. Rolo de Pão e Arroz | Rede NEWSTART' },
+  { id: 'RQ91JC-aHks', title: '35. Hambúrguer Rosa | Rede NEWSTART' },
 ];
 
 const limitProcessedVideos: ChecklistVideo[] = [
@@ -63,51 +69,30 @@ const limitProcessedVideos: ChecklistVideo[] = [
   { id: 'GINdkiqClu4', title: '19. Bombons de Damasco e Coco | Rede NEWSTART' },
   { id: 'C5IvGjYuo_U', title: '21. Bolo de Ameixa | Rede NEWSTART' },
   { id: 'B5h1ljdvXdw', title: '23. Pudim de Ananás | Rede NEWSTART' },
-  { id: 'VKgq23teO6I', title: '42. Crackers de Sementes Rede | NEWSTART' },
   { id: 'NC0IlmXdNn0', title: '41. Húmus de Batata-Doce | Rede NEWSTART' },
   { id: 'T6WbCzzlR30', title: '36. Manteiga de Milho Painço | Rede NEWSTART' },
-  { id: 'SmCpunyLINA', title: '30. Creme de Tâmaras e Nozes | Rede NEWSTART' },
 ];
 
-const breakfastVideos: ChecklistVideo[] = [
-  { id: 'bdbe3r2CUXo', title: '24. Smoothies de Inverno | Rede NEWSTART' },
+const nutVideos: ChecklistVideo[] = [
+  { id: 'YVOifFWSI44', title: '3. Patê de Amêndoa e Tomate | Rede NEWSTART' },
+  { id: '_N3sgIm-Bis', title: '1. Almôndegas de Flocos de Aveia e Nozes | Rede NEWSTART' },
+  { id: 'W7wdGICViHY', title: '37. Molho de Amendoim | Rede NEWSTART' },
+  { id: 'VKgq23teO6I', title: '42. Crackers de Sementes Rede | NEWSTART' },
+  { id: 'SmCpunyLINA', title: '30. Creme de Tâmaras e Nozes | Rede NEWSTART' },
   { id: 'IVSFM6Mzn9g', title: '27. Doce de Mirtilo e Chia | Rede NEWSTART' },
-  { id: 'Ts9_qlJO3aA', title: '40. Tarte de Tomate | Rede NEWSTART' },
-  { id: 'uFsMb3oZvjA', title: '39. Brotos para o Pequeno Almoço | Rede NEWSTART' },
-  { id: 'RQ91JC-aHks', title: '35. Hambúrguer Rosa | Rede NEWSTART' },
-  { id: 'hXXz2w7Zah4', title: '29. Molho de Manjericão para Salada | Rede NEWSTART' },
 ];
 
 const checklistItems: ChecklistItem[] = [
-  {
-    prefix: 'nutrition_fruit_veg',
-    labelKey: 'nutrition_check_fruit_veg',
-    videos: fruitVegetableVideos,
-  },
-  {
-    prefix: 'nutrition_whole_grains',
-    labelKey: 'nutrition_check_whole_grains',
-    videos: wholeGrainVideos,
-  },
-  {
-    prefix: 'nutrition_plant_protein',
-    labelKey: 'nutrition_check_plant_protein',
-    videos: plantProteinVideos,
-  },
-  {
-    prefix: 'nutrition_limit_processed',
-    labelKey: 'nutrition_check_limit_processed',
-    videos: limitProcessedVideos,
-  },
-  {
-    prefix: 'nutrition_breakfast',
-    labelKey: 'nutrition_check_breakfast',
-    videos: breakfastVideos,
-  },
+  { prefix: 'nutrition_fruit_veg', labelKey: 'nutrition_check_fruit_veg', videos: fruitVegetableVideos },
+  { prefix: 'nutrition_whole_grains', labelKey: 'nutrition_check_whole_grains', videos: wholeGrainVideos },
+  { prefix: 'nutrition_legumes', labelKey: 'nutrition_check_legumes', videos: legumeVideos },
+  { prefix: 'nutrition_nuts', labelKey: 'nutrition_check_nuts', videos: nutVideos },
+  { prefix: 'nutrition_limit_processed', labelKey: 'nutrition_check_limit_processed', videos: limitProcessedVideos },
 ];
 
 /** Nutrition pillar opened from the talks hub; same checklist layout as Exercise, Air, Rest and Trust. */
 export default function TalksNutritionScreen() {
+  const { t } = useI18n();
   return (
     <ChecklistScreen
       section="nutrition"
@@ -115,6 +100,11 @@ export default function TalksNutritionScreen() {
       hintVariant="light"
       sectionTitleKey="nutrition_section"
       items={checklistItems}
+      footer={<Text style={styles.source}>{t('nutrition_source')}</Text>}
     />
   );
 }
+
+const styles = StyleSheet.create({
+  source: { ...Type.caption, color: '#FFFFFF', opacity: 0.9, marginBottom: 16 },
+});

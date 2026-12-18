@@ -28,10 +28,8 @@ export const pt = {
   "tracker_week_avg": "Média de %1$d min nos dias com caminhada",
   "date_yesterday": "Ontem",
   "videos_title": "Vídeos",
-  "ex_intro": "Um pouco de movimento todos os dias faz bem. Hoje: caminhe e escolha um vídeo de exercício.",
+  "ex_intro": "Um pouco de movimento todos os dias faz bem. Caminhe e registe os minutos. Depois escolha um vídeo abaixo e marque a caixa quando terminar.",
   "ex_walk_help": "Registe quantos minutos caminhou. O ideal é %1$d minutos por dia.",
-  "ex_videos_title": "Vídeos de exercício",
-  "ex_videos_help": "Veja o vídeo, faça o exercício e marque a caixa quando terminar.",
   "habits_title": "Hábitos de hoje",
   "habits_count": "%1$d/%2$d feitos",
   "tracker_undo": "Menos 5 minutos"
@@ -67,10 +65,8 @@ export const en = {
   "tracker_week_avg": "Average of %1$d min on walking days",
   "date_yesterday": "Yesterday",
   "videos_title": "Videos",
-  "ex_intro": "A little movement every day does you good. Today: go for a walk and pick an exercise video.",
+  "ex_intro": "A little movement every day does you good. Go for a walk and log the minutes. Then pick a video below and tick the box when you finish.",
   "ex_walk_help": "Log how many minutes you walked. The ideal is %1$d minutes a day.",
-  "ex_videos_title": "Exercise videos",
-  "ex_videos_help": "Watch the video, do the exercise and tick the box when you finish.",
   "habits_title": "Today's habits",
   "habits_count": "%1$d/%2$d done",
   "tracker_undo": "Minus 5 minutes"

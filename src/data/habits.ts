@@ -5,7 +5,7 @@ export const HABIT_PREFIXES: Record<SectionId, string[]> = {
   home: [],
   talks: [],
   settings: [],
-  nutrition: ['nutrition_fruit_veg', 'nutrition_whole_grains', 'nutrition_plant_protein', 'nutrition_limit_processed', 'nutrition_breakfast'],
+  nutrition: ['nutrition_fruit_veg', 'nutrition_whole_grains', 'nutrition_legumes', 'nutrition_nuts', 'nutrition_limit_processed'],
   workout: ['workout_strength', 'workout_cardio', 'workout_flexibility'],
   water: ['water_hydro'],
   sun: [],

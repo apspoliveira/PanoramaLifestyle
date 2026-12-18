@@ -24,18 +24,18 @@ function useHabits(date: string) {
   const [cardio] = useStoredBool(dailyKey(HABIT_PREFIXES[1], date));
   const [flexibility] = useStoredBool(dailyKey(HABIT_PREFIXES[2], date));
   const flags = [strength, cardio, flexibility];
-  return { flags, done: flags.filter(Boolean).length, total: flags.length };
+  return { done: flags.filter(Boolean).length, total: flags.length };
 }
 
 /**
  * The whole "today" panel of the exercise screen, in plain words: one number to log
- * (minutes walked) and one thing to tick (the three exercise videos below).
+ * (minutes walked); the three exercise videos below carry their own tick boxes.
  */
 export function WorkoutSummary() {
   const { t } = useI18n();
   const date = useDateParam();
   const [walk, setWalk] = useStoredNumber(dailyKey(WALK_PREFIX, date));
-  const { flags, done, total } = useHabits(date);
+  const { done, total } = useHabits(date);
   const reached = walk >= WALK_GOAL;
   const dayDone = reached && done === total;
 
@@ -101,30 +101,6 @@ export function WorkoutSummary() {
         </View>
       </View>
 
-      <View style={styles.divider} />
-
-      <View style={styles.block}>
-        <View style={styles.head}>
-          <View style={[styles.tile, { backgroundColor: `${COLOR}1F` }]}>
-            <MaterialIcons name="fitness-center" size={26} color={COLOR} />
-          </View>
-          <View style={styles.text}>
-            <Text style={styles.title}>{t('ex_videos_title')}</Text>
-            <Text style={styles.help}>{t('ex_videos_help')}</Text>
-          </View>
-        </View>
-        <View style={styles.habits}>
-          <View style={styles.dots}>
-            {flags.map((on, index) => (
-              <View key={index} style={[styles.dot, on ? { backgroundColor: COLOR } : styles.dotOff]}>
-                {on && <MaterialIcons name="check" size={14} color="#FFFFFF" />}
-              </View>
-            ))}
-          </View>
-          <Text style={styles.habitText}>{t('tracker_habits', done, total)}</Text>
-        </View>
-      </View>
-
       {dayDone && (
         <View style={[styles.banner, { backgroundColor: `${COLOR}1F` }]}>
           <MaterialIcons name="emoji-events" size={22} color={COLOR} />
@@ -183,12 +159,6 @@ const styles = StyleSheet.create({
   fill: { height: 8, borderRadius: 4, backgroundColor: COLOR },
   status: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   statusText: { ...Type.caption, color: '#49454F', fontVariant: ['tabular-nums'] },
-  divider: { height: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)' },
-  habits: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  dotOff: { borderWidth: 1.5, borderColor: 'rgba(0, 0, 0, 0.25)' },
-  habitText: { ...Type.label, color: '#1C1B1F' },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 10, margin: 16, marginTop: 0, borderRadius: 12, padding: 12 },
   bannerText: { ...Type.label, flex: 1, color: '#1C1B1F' },
 });

@@ -106,6 +106,7 @@ export function ChecklistScreen({
                 wantedVideo={wantedVideo}
                 color={color}
                 dark={dark}
+                showCheckbox={!habitSummary}
                 onPlay={(videoId, videoTitle) =>
                   recordRecent({
                     id: videoId,
@@ -134,6 +135,7 @@ function ChecklistItemCard({
   wantedVideo,
   color,
   dark,
+  showCheckbox,
   onPlay,
 }: {
   storageKey: string;
@@ -142,6 +144,8 @@ function ChecklistItemCard({
   wantedVideo?: string;
   color: string;
   dark: boolean;
+  /** Off when the habits summary above already has the tick for this item. */
+  showCheckbox: boolean;
   onPlay?: (videoId: string, videoTitle?: string) => void;
 }) {
   const { t } = useI18n();
@@ -151,7 +155,7 @@ function ChecklistItemCard({
   const videoTitle = typeof video === 'string' ? undefined : video?.title;
   const cardBackground = dark ? Colors.proMaxCardBg : Colors.white;
 
-  const checkbox = (
+  const checkbox = showCheckbox ? (
     <Checkbox
       checked={checked}
       onToggle={setChecked}
@@ -159,6 +163,8 @@ function ChecklistItemCard({
       label={label}
       labelStyle={{ color: dark ? Colors.textLow : color }}
     />
+  ) : (
+    <Text style={[styles.itemTitle, { color: dark ? Colors.textLow : color }]}>{label}</Text>
   );
 
   // Items without a video yet still show their checkbox.
@@ -204,6 +210,7 @@ const styles = StyleSheet.create({
   cellFull: { width: '100%' },
   cellWide: { width: '48.5%' },
   videoFooter: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
+  itemTitle: { ...Type.bodyStrong, textTransform: 'uppercase', marginBottom: 10 },
   videoTitle: { ...Type.caption, color: '#49454F' },
   otherVideo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 12 },
   otherVideoText: { ...Type.label },

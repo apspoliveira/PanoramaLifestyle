@@ -8,10 +8,12 @@ import { useI18n } from '@/i18n';
 import { Colors, SECTIONS } from '@/theme';
 import { fromIsoDate, toIsoDate, today } from '@/utils/dates';
 import { Type } from '@/typography';
+import { setCalendarLocale } from '@/utils/calendarLocale';
 
 /** Activity_Calendar: pick a day and return to the originating pillar with that date. */
 export default function CalendarScreen() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  setCalendarLocale(language);
   const params = useLocalSearchParams<{ date?: string; section?: string }>();
   const section = SECTIONS.find((s) => s.id === params.section) ?? SECTIONS[0];
   const [selected, setSelected] = useState(() => toIsoDate(params.date ?? today()));
@@ -29,7 +31,7 @@ export default function CalendarScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen
         options={{
-          title: t('settings_goals'),
+          title: t('calendar_title'),
           headerStyle: { backgroundColor: Colors.white },
           headerTintColor: section.color,
         }}

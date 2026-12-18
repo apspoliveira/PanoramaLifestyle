@@ -41,7 +41,7 @@ export function TodaySummary({ titleColor }: { titleColor: string }) {
           />
           <View style={styles.divider} />
           <Tile
-            label={t('home_exercises')}
+            label={t('home_workouts_today')}
             value={`${exercises}/${EXERCISES.length}`}
             ratio={exercises / EXERCISES.length}
             color={workout}
@@ -56,6 +56,7 @@ export function TodaySummary({ titleColor }: { titleColor: string }) {
             href="/talks"
           />
         </View>
+        <Text style={styles.hint}>{t('home_workouts_hint')}</Text>
       </Card>
     </>
   );
@@ -87,6 +88,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'stretch' },
   divider: { width: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)' },
   tile: { flex: 1, padding: 12, gap: 4, minHeight: 76 },
+  hint: { ...Type.caption, color: '#49454F', paddingHorizontal: 12, paddingBottom: 12 },
   label: { ...Type.eyebrow, color: '#49454F' },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   value: { ...Type.title, color: '#1C1B1F', fontVariant: ['tabular-nums'] },
