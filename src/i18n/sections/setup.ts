@@ -7,7 +7,10 @@ export const pt = {
   "setup_hint_weight": "Peso (kg)",
   "setup_invalid_numbers": "Por favor, introduza números válidos",
   "setup_subtitle": "Vamos configurar o seu perfil",
-  "setup_welcome": "Bem-vindo!"
+  "setup_welcome": "Bem-vindo!",
+  "setup_privacy": "Estes dados ficam apenas neste dispositivo e servem para personalizar a app.",
+  "setup_required": "Campo obrigatório",
+  "setup_language": "Idioma"
 };
 
 export const en = {
@@ -18,6 +21,9 @@ export const en = {
   "setup_hint_name": "Name",
   "setup_hint_weight": "Weight (kg)",
   "setup_invalid_numbers": "Please enter valid numbers",
-  "setup_subtitle": "Let\\'s set up your profile",
-  "setup_welcome": "Welcome!"
+  "setup_subtitle": "Let's set up your profile",
+  "setup_welcome": "Welcome!",
+  "setup_privacy": "This data stays on this device and is only used to personalise the app.",
+  "setup_required": "Required",
+  "setup_language": "Language"
 };

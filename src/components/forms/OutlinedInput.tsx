@@ -19,11 +19,13 @@ interface Props extends Omit<TextInputProps, 'style'> {
   color: string;
   icon?: MaterialIconName;
   suffix?: string;
+  /** Inline message under the field; the border and an icon also change, so colour is not the only cue. */
+  error?: string;
   style?: StyleProp<ViewStyle>;
 }
 
 /** Material "outlined" text field, as used on the setup and settings screens. */
-export function OutlinedInput({ label, color, icon, suffix, style, onFocus, onBlur, ...inputProps }: Props) {
+export function OutlinedInput({ label, color, icon, suffix, error, style, onFocus, onBlur, ...inputProps }: Props) {
   const [focused, setFocused] = useState(false);
 
   const handleFocus: TextInputProps['onFocus'] = (event) => {
@@ -39,11 +41,12 @@ export function OutlinedInput({ label, color, icon, suffix, style, onFocus, onBl
   return (
     <View style={style}>
       <Text style={[styles.label, { color: focused ? color : '#49454F' }]}>{label}</Text>
-      <View style={[styles.box, { borderColor: focused ? color : '#79747E' }]}>
+      <View style={[styles.box, { borderColor: error ? ERROR : focused ? color : '#79747E' }]}>
         {icon ? <MaterialIcons name={icon} size={22} color="#49454F" /> : null}
         <TextInput
           {...inputProps}
           aria-label={label}
+          aria-invalid={error ? true : undefined}
           placeholderTextColor="#6B6B6B"
           style={[styles.input, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
           onFocus={handleFocus}
@@ -51,11 +54,21 @@ export function OutlinedInput({ label, color, icon, suffix, style, onFocus, onBl
         />
         {suffix ? <Text style={styles.suffix}>{suffix}</Text> : null}
       </View>
+      {error ? (
+        <View style={styles.errorRow} role="alert">
+          <MaterialIcons name="error-outline" size={16} color={ERROR} />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
 
+const ERROR = '#B3261C';
+
 const styles = StyleSheet.create({
+  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, marginStart: 4 },
+  errorText: { ...Type.caption, color: ERROR, flex: 1 },
   label: { ...Type.label, marginBottom: 6,
     marginStart: 4 },
   box: {

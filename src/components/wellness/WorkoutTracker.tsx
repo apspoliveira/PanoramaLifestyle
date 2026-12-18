@@ -41,7 +41,9 @@ export function WorkoutSummary() {
 
   // Holding a button keeps adding, so 30 minutes does not take six taps.
   const latest = useRef(walk);
-  latest.current = walk;
+  useEffect(() => {
+    latest.current = walk;
+  }, [walk]);
   const timers = useRef<{ start?: ReturnType<typeof setTimeout>; repeat?: ReturnType<typeof setInterval> }>({});
   const change = (delta: number) => setWalk(Math.min(MAX_MINUTES, Math.max(0, latest.current + delta)));
   const stop = () => {

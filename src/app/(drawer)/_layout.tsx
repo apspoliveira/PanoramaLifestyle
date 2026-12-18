@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useEffect } from 'react';
 import { Redirect, usePathname } from 'expo-router';
 import {
   TabList,
@@ -8,7 +9,7 @@ import {
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NotificationTapHandler } from '@/components/notifications/NotificationTapHandler';
 import { TalksBackButton } from '@/components/navigation/TalksBackButton';
@@ -96,6 +97,15 @@ function BottomTabButton({
   );
 }
 
+/** Web: the browser tab and history show where the user is (WCAG 2.4.2). */
+function DocumentTitle({ title }: { title: string }) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.title = title ? `${title} · Panorama Lifestyle` : 'Panorama Lifestyle';
+  }, [title]);
+  return null;
+}
+
 export default function DrawerLayout() {
   const { t } = useI18n();
   const { loaded, profile } = useProfile();
@@ -121,6 +131,7 @@ export default function DrawerLayout() {
   return (
     <View style={styles.root}>
       <NotificationTapHandler />
+      <DocumentTitle title={titleKey ? t(titleKey) : ''} />
       {!isHome && (
         <SafeAreaView edges={['top']} style={styles.header}>
           <View style={styles.headerContent}>

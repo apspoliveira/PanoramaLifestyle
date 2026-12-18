@@ -24,6 +24,7 @@ import { getBool, setBool } from '@/services/storage';
 import { Colors, sectionById } from '@/theme';
 import { parseDecimal, parseInteger } from '@/utils/numbers';
 import { Fonts, Type } from '@/typography';
+import { isOutOfRange } from '@/utils/validation';
 
 const COLOR = Colors.settings;
 const LANGUAGES: { code: Language; labelKey: 'lang_pt' | 'lang_en' }[] = [
@@ -47,6 +48,8 @@ export default function SettingsScreen() {
   const [reminders, setReminders] = useState<ReminderSettings>(noneEnabled);
   const [times, setTimes] = useState<ReminderTimesMap>(defaultTimes);
   const permissionGranted = useRef(false);
+  const [ready, setReady] = useState({ profile: false, reminders: false });
+  const [baseline, setBaseline] = useState<string | null>(null);
 
   // Fill the form once the stored profile/language are available (the screen can open before they load).
   useEffect(() => {
@@ -55,6 +58,7 @@ export default function SettingsScreen() {
     setAge(profile.age ? String(profile.age) : '');
     setWeight(profile.weight ? String(profile.weight) : '');
     setHeight(profile.height ? String(profile.height) : '');
+    setReady((current) => ({ ...current, profile: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
 
@@ -64,7 +68,10 @@ export default function SettingsScreen() {
     Promise.all(REMINDERS.map((r) => getBool(r.prefKey))).then((values) =>
       setReminders(Object.fromEntries(REMINDERS.map((r, i) => [r.prefKey, values[i]]))),
     );
-    getReminderTimes().then(setTimes);
+    getReminderTimes().then((loadedTimes) => {
+      setTimes(loadedTimes);
+      setReady((current) => ({ ...current, reminders: true }));
+    });
   }, []);
 
   const toggleReminder = async (prefKey: string, checked: boolean) => {
@@ -86,6 +93,7 @@ export default function SettingsScreen() {
   };
 
   const save = async () => {
+    if (hasErrors) return;
     // Like Fragment_Settings, only non-empty (and valid) profile fields are saved.
     const changes: Parameters<typeof saveProfile>[0] = {};
     if (name.trim()) changes.name = name.trim();
@@ -105,11 +113,22 @@ export default function SettingsScreen() {
     const tNew = (key: Parameters<typeof t>[0], ...args: (string | number)[]) =>
       translate(selectedLanguage, key, ...args);
     await syncReminders(reminders, times, tNew).catch(() => {});
+    setBaseline(snapshot);
     toast(tNew('settings_saved'));
   };
 
   const [width, setWidth] = useState(0);
   const twoColumns = width >= 640;
+  const ageError = isOutOfRange('age', age) ? t('settings_error_age') : undefined;
+  const weightError = isOutOfRange('weight', weight) ? t('settings_error_weight') : undefined;
+  const heightError = isOutOfRange('height', height) ? t('settings_error_height') : undefined;
+  const hasErrors = Boolean(ageError || weightError || heightError);
+  const snapshot = JSON.stringify({ name, age, weight, height, selectedLanguage, reminders, times });
+  const dirty = baseline !== null && snapshot !== baseline;
+  // Remember the loaded state once, so unsaved changes can be told from the untouched form.
+  useEffect(() => {
+    if (ready.profile && ready.reminders && baseline === null) setBaseline(snapshot);
+  }, [ready, baseline, snapshot]);
   const activeCount = REMINDERS.filter((r) => reminders[r.prefKey]).length;
   const facts = [
     age.trim() ? t('settings_years', Number(age) || 0) : '',
@@ -147,6 +166,7 @@ export default function SettingsScreen() {
             value={age}
             onChangeText={setAge}
             keyboardType="number-pad"
+            error={ageError}
             style={styles.rowField}
           />
           <OutlinedInput
@@ -155,6 +175,7 @@ export default function SettingsScreen() {
             value={weight}
             onChangeText={setWeight}
             keyboardType="decimal-pad"
+            error={weightError}
             style={styles.rowField}
           />
           <OutlinedInput
@@ -163,6 +184,7 @@ export default function SettingsScreen() {
             value={height}
             onChangeText={setHeight}
             keyboardType="decimal-pad"
+            error={heightError}
             style={styles.rowField}
           />
         </View>
@@ -231,7 +253,8 @@ export default function SettingsScreen() {
         ))}
       </View>
 
-      <PrimaryButton label={t('button_text_save')} onPress={save} color={Colors.white} textColor={COLOR} />
+      <PrimaryButton label={t('button_text_save')} onPress={save} color={Colors.white} textColor={COLOR} disabled={!dirty || hasErrors} />
+      {!dirty && <Text style={styles.savedNote}>{t('settings_no_changes')}</Text>}
       </View>
     </ScreenScroll>
   );
@@ -310,6 +333,7 @@ const styles = StyleSheet.create({
   profileName: { ...Type.title, color: '#1C1B1F' },
   profileFacts: { ...Type.caption, color: '#49454F', marginTop: 2 },
   note: { ...Type.caption, color: '#FFFFFF', marginBottom: 12, marginHorizontal: 4 },
+  savedNote: { ...Type.caption, color: '#FFFFFF', marginTop: 12, textAlign: 'center' },
   divider: { height: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)' },
   tile: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   reminder: { padding: 12 },

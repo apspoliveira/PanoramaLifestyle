@@ -8,6 +8,7 @@ export function PrimaryButton({
   onPress,
   color,
   textColor = Colors.white,
+  disabled = false,
   height = 56,
   radius = 12,
   style,
@@ -16,6 +17,7 @@ export function PrimaryButton({
   onPress: () => void;
   color: string;
   textColor?: string;
+  disabled?: boolean;
   height?: number;
   radius?: number;
   style?: StyleProp<ViewStyle>;
@@ -25,9 +27,11 @@ export function PrimaryButton({
       role="button"
       aria-label={label}
       onPress={onPress}
+      disabled={disabled}
+      aria-disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: color, minHeight: height, borderRadius: radius, opacity: pressed ? 0.85 : 1 },
+        { backgroundColor: color, minHeight: height, borderRadius: radius, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
         style,
       ]}>
       <Text style={[styles.label, { color: textColor }]}>{label}</Text>
