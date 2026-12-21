@@ -128,7 +128,7 @@ export function ChecklistScreen({
   );
 }
 
-function ChecklistItemCard({
+export function ChecklistItemCard({
   storageKey,
   label,
   videos,

@@ -1,17 +1,17 @@
 export const pt = {
-  "air_avoid_polluted": "EVITAR AMBIENTES POLUÍDOS",
-  "air_deep_breathing": "PRATICAR RESPIRAÇÃO PROFUNDA",
-  "air_keep_windows": "JANELAS ABERTAS",
-  "air_section": "HÁBITOS DIÁRIOS",
-  "air_spend_time": "TEMPO AO AR LIVRE",
+  "air_avoid_polluted": "FUGIR DO FUMO E DA POLUIÇÃO",
+  "air_deep_breathing": "RESPIRAR FUNDO",
+  "air_keep_windows": "ARREJAR A CASA",
+  "air_section": "HÁBITOS DE HOJE",
+  "air_spend_time": "SAIR AO AR LIVRE",
   "air_title": "Ar Puro"
 };
 
 export const en = {
-  "air_avoid_polluted": "AVOID POLLUTION",
-  "air_deep_breathing": "DEEP BREATHING",
-  "air_keep_windows": "WINDOWS OPEN",
-  "air_section": "DAILY HABITS",
-  "air_spend_time": "TIME OUTDOORS",
+  "air_avoid_polluted": "AVOID SMOKE AND POLLUTION",
+  "air_deep_breathing": "BREATHE DEEPLY",
+  "air_keep_windows": "AIR OUT THE HOME",
+  "air_section": "TODAY'S HABITS",
+  "air_spend_time": "GO OUTSIDE",
   "air_title": "Pure Air"
 };

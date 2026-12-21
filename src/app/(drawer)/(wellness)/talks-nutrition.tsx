@@ -21,6 +21,18 @@ const hintKeys: StringKey[] = [
 
 // The playlist currently has no entry numbered 17.
 const fruitVegetableVideos: ChecklistVideo[] = [
+  { id: 'umVjGVygO8w', title: 'Higienizando frutas e verduras' },
+  { id: 'A2FdmrReBqY', title: 'A importância das frutas, legumes e verduras' },
+  { id: 'IDshokXpLds', title: 'Como ter um prato balanceado' },
+  { id: 'SPgVRbw3X3Y', title: 'Alimentação viva' },
+  { id: 'tZ88KvO4CKU', title: 'Higienizando os vegetais - Saúde com Esperança' },
+  { id: '1XbyxJM4Bi0', title: 'A vantagem vegetariana - Saúde com Esperança' },
+  { id: 'E9oPx8qYnIU', title: 'Nutrição - Segredinhos de Saúde' },
+  { id: '-KDsPB7y-Mk', title: 'Oito Remédios Naturais - Alimentação Saudável' },
+  { id: 'ERbKh4qaGI8', title: 'Como montar um prato saudável' },
+  { id: 'MnOq1ww_NA4', title: 'Nutrição, com o Dr. António Luís Castelo (Rede NEWSTART)' },
+  { id: 'UqSb8BYw8ZI', title: 'Saúde com Estilo - Alimentação' },
+  { id: 'GBjH-hxrVKI', title: 'Alimentação saudável - Treinamento feira de Saúde' },
   { id: 'SruYwERDQKk', title: '8. Creme para Barrar de Pimento | Rede NEWSTART' },
   { id: 'Wthlx8FCaGo', title: '12. Salada de Couve e Quinoa | Rede NEWSTART' },
   { id: 'PZjdlgYXPQ0', title: '18. Molho Branco de Manjericão | Rede NEWSTART' },
@@ -37,6 +49,12 @@ const fruitVegetableVideos: ChecklistVideo[] = [
 ];
 
 const wholeGrainVideos: ChecklistVideo[] = [
+  { id: 'a3kFv8cpuZM', title: 'Receita de arroz integral' },
+  { id: '6Ac40Gqlr0I', title: 'Alimentos integrais para crianças' },
+  { id: 'rm_RPxU19Pk', title: 'Salada com maionese de abacate e mix de grãos' },
+  { id: 'XibU3MJl0cY', title: 'Alimentos integrais - Saúde com Esperança' },
+  { id: 'Fvxc1YKoqTs', title: 'Pão integral - Mão na Massa' },
+  { id: 'WhGEbu4rHlM', title: 'Arroz integral - Saúde com Esperança' },
   { id: 't4VGlc4uV5c', title: '2. Granola | Rede NEWSTART' },
   { id: 'aJE561cpG3k', title: '5. Waffles de Coco | Rede NEWSTART' },
   { id: 'cG1peSb2M3g', title: '10. Pizza Vegana | Rede NEWSTART' },
@@ -48,6 +66,11 @@ const wholeGrainVideos: ChecklistVideo[] = [
 ];
 
 const legumeVideos: ChecklistVideo[] = [
+  { id: 'opwq1QCDbPA', title: 'Receita de caldo de feijão fava' },
+  { id: 'qX7wH-aDyDo', title: 'Panqueca de lentilha rosa recheada com guacamole' },
+  { id: '_I_SEYBYw9o', title: 'Homus - Mão na Massa' },
+  { id: 'eiFZt7qV54g', title: 'Tofulete - Mão na Massa' },
+  { id: '_H2RyQpRARk', title: 'Nutrição - Série Imunidade em Alta' },
   { id: 'BA2hlHXyb5o', title: '4. Lasanha de Tofu e Espinafres | Rede NEWSTART' },
   { id: 'vxzkE80XY2I', title: '6. Hambúrgueres de Quinoa | Rede NEWSTART' },
   { id: 'Z-2yDtwxZRk', title: '7. Requeijão | Rede NEWSTART' },
@@ -64,6 +87,12 @@ const legumeVideos: ChecklistVideo[] = [
 ];
 
 const limitProcessedVideos: ChecklistVideo[] = [
+  { id: 'rfIOcznJBJM', title: 'Alimentos que diminuem a gordura abdominal' },
+  { id: 'KZCNc6oJNFQ', title: 'Consumo de açúcar, sal e gordura' },
+  { id: 'y76UK2jSiCg', title: 'Sal' },
+  { id: '0n2sdUMJjCM', title: 'Menos açúcar, mais vida' },
+  { id: 'iMooj4svyeo', title: 'Açúcar branco - Saúde com Esperança' },
+  { id: 'h5Ga0xcg7pY', title: 'Falsos saudáveis - Saúde com Esperança' },
   { id: 'l9WtKGUBB6k', title: '9. Cheesecake | Rede NEWSTART' },
   { id: 'gd4ClQGtrX0', title: '16. Bolo de Chocolate de Alfarroba | RN' },
   { id: 'GINdkiqClu4', title: '19. Bombons de Damasco e Coco | Rede NEWSTART' },
@@ -74,6 +103,9 @@ const limitProcessedVideos: ChecklistVideo[] = [
 ];
 
 const nutVideos: ChecklistVideo[] = [
+  { id: '1FbZvVjPaHI', title: 'Ricota de Castanhas - Mão na Massa' },
+  { id: 'JZ2WyGuWS9c', title: 'Leite de castanha - Mão na Massa' },
+  { id: 'q193_ksEDz4', title: 'Molhos e patês caseiros - Saúde com Esperança' },
   { id: 'YVOifFWSI44', title: '3. Patê de Amêndoa e Tomate | Rede NEWSTART' },
   { id: '_N3sgIm-Bis', title: '1. Almôndegas de Flocos de Aveia e Nozes | Rede NEWSTART' },
   { id: 'W7wdGICViHY', title: '37. Molho de Amendoim | Rede NEWSTART' },

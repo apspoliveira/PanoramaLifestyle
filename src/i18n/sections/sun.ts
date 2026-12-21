@@ -1,4 +1,6 @@
 export const pt = {
+  "sun_care_label": "OSSOS FORTES E CUIDADOS COM A PELE",
+  "sun_mood_label": "SOL E BOM HUMOR",
   "sun_benefits_label": "BENEFÍCIOS DA LUZ SOLAR",
   "sun_exposure_label": "EXPOSIÇÃO SOLAR",
   "sun_goal_format": "Meta: %1$d min",
@@ -9,6 +11,8 @@ export const pt = {
 };
 
 export const en = {
+  "sun_care_label": "STRONG BONES AND SKIN CARE",
+  "sun_mood_label": "SUNLIGHT AND MOOD",
   "sun_benefits_label": "BENEFITS OF SUNLIGHT",
   "sun_exposure_label": "SUN EXPOSURE",
   "sun_goal_format": "Goal: %1$d min",

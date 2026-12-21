@@ -17,16 +17,37 @@ const hintKeys: StringKey[] = [
 ];
 
 const strengthVideos: ChecklistVideo[] = [
+  { id: '5rF7THtGTTY', title: 'Exercício Físico, com o Prof. Ricardo Silva (Rede NEWSTART)' },
+  { id: 'X5ymlrSXlLo', title: 'Exercícios simples para fazer em casa' },
+  { id: '8rx2qWd4EXA', title: 'Exercício físico - Segredinhos de Saúde' },
+  { id: 'o2V1K2TOKuY', title: 'Viver Bem: exercícios físicos' },
+  { id: 'iUAq9iYO0B8', title: 'Fortalecimento muscular' },
+  { id: 'nnRyTb4rhpA', title: 'Exercícios para fortalecer as pernas' },
+  { id: 'kp145-uiA8Y', title: '5 exercícios para fazer em casa' },
+  { id: '7SMdyR0ZAvk', title: 'Exercícios físicos para idosos' },
   { id: 'UItWltVZZmE', title: '20 MIN FULL BODY WORKOUT - Beginner Version // No Equipment I Pamela Reif' },
 ];
 
 const cardioVideos: ChecklistVideo[] = [
-  { id: 'ml6cT4AZdqI', title: '30-Minute HIIT Cardio Workout with Warm Up - No Equipment at Home | SELF' },
+  { id: '5rF7THtGTTY', title: 'Exercício Físico, com o Prof. Ricardo Silva (Rede NEWSTART)' },
+  { id: '3EgiQu-l3Ms', title: 'Benefícios do exercício físico e ar puro' },
+  { id: 'S5xPI4hZlQw', title: 'Oito Hábitos para uma Vida Melhor: Exercício Físico' },
+  { id: '4PwPdAdjCR8', title: 'Oito Remédios Naturais - Exercício Físico' },
+  { id: 'mH70WNO6sbo', title: 'Benefícios da caminhada' },
+  { id: 'xB2xumM3Zcw', title: 'Caminhada para iniciantes' },
+  { id: '01OiaWSNKgs', title: 'Exercícios para melhorar a resistência' },
+  { id: 'cbHzEHIBp7Y', title: 'Exercício físico e a saúde mental' },
+  { id: 'wK_ho0DHQtk', title: 'Saúde com Estilo - Exercício' },
+  { id: 'RBXqrfv1-co', title: 'Ar puro e atividade física' },
+  { id: 'wof0CmWXsmQ', title: 'Caminhada' },
+  { id: '8xdC_CDf3Ug', title: 'Caminhada durante o dia' },
   { id: 'gC_L9qAHVJ8', title: '30 minute fat burning home workout for beginners. Achievable, low impact results.' },
 ];
 
 const flexibilityVideos: ChecklistVideo[] = [
-  { id: 'L_xrDAtykMI', title: '15 Minute Beginner Stretch Flexibility Routine! (FOLLOW ALONG)' },
+  { id: 'VNSBZnkGowQ', title: 'Como fazer alongamentos em casa' },
+  { id: 'Ln48EWczeCk', title: 'Exercícios de alongamento' },
+  { id: '0dBu56MbVjI', title: 'Treino de alongamento para fazer em casa' },
 ];
 
 const checklistItems: ChecklistItem[] = [

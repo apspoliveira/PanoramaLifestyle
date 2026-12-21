@@ -19,26 +19,56 @@ const checklistItems: ChecklistItem[] = [
     prefix: 'air_fresh',
     labelKey: 'air_spend_time',
     // Topic: spending time in fresh air.
-    videos: ['OM_X52rdeds', 'oxO2qotv3wM'],
+    videos: [
+      { id: 'BEv2n3rGdBY', title: 'Ar - Segredinhos de Saúde' },
+      { id: 'ZtyIkTzkn2U', title: 'Série 8 remédios naturais, episódio 1: Ar Puro' },
+      { id: 'TQxv-QDbMXk', title: 'Ar Puro, com a Dra. Diana Magalhães (Rede NEWSTART)' },
+      { id: 'gnhiKO84vaU', title: 'Oito Hábitos para uma Vida Melhor: Ar Puro' },
+      { id: '3EgiQu-l3Ms', title: 'Benefícios do exercício físico e ar puro' },
+      { id: 'FYSDI0OoUD4', title: 'Exercícios ao ar livre' },
+      { id: 'Pn6VEAoTLxw', title: 'Saúde com Estilo - Ar Puro' },
+      { id: '8xdC_CDf3Ug', title: 'Caminhada durante o dia' },
+      { id: 'RBXqrfv1-co', title: 'Ar puro e atividade física' },
+      { id: '2VCGa8NqBQ4', title: 'Ar puro - Centenário de Ellen G. White' },
+      'OM_X52rdeds',
+    ],
   },
   {
     prefix: 'air_vent',
     labelKey: 'air_keep_windows',
     // Topic: ventilating indoor spaces.
-    videos: ['F2hIAOfw5h8', 'owwfYlpibU0'],
+    videos: [
+      { id: 'bhrPZhqjP_U', title: 'A ventilação dos ambientes' },
+      { id: 'UuTmLvucEgA', title: 'A importância do ar puro para sua saúde' },
+      'F2hIAOfw5h8',
+    ],
   },
   {
     prefix: 'air_deep',
     labelKey: 'air_deep_breathing',
-    // The Android list had a truncated ID; this is the full ID used by Trust.
     // Topic: deep breathing.
-    videos: ['QVeEhcKIyd8', 'MH5lnMCGVFk'],
+    videos: [
+      { id: '4Txz5cSEbx4', title: 'Técnicas de respiração' },
+      { id: 'XJAwtwuvQX8', title: 'Respiração - Parte 2' },
+      { id: '4FVbhE988JY', title: 'Respiração diafragmática' },
+      { id: 'ZQpSpyw2Lw8', title: 'Os Oito Remédios Naturais - Ar Puro' },
+      'QVeEhcKIyd8',
+    ],
   },
   {
     prefix: 'air_clean',
     labelKey: 'air_avoid_polluted',
     // Topic: avoiding polluted air.
-    videos: ['rlFRSJYCax8', 'MsZp5thi3sY'],
+    videos: [
+      { id: 'TQxv-QDbMXk', title: 'Ar Puro, com a Dra. Diana Magalhães (Rede NEWSTART)' },
+      { id: 'mOyfpcSNmjs', title: 'Poluição do ar - Parte 2' },
+      { id: 'l0jWKsbnmMs', title: 'Poluição do ar - Parte 3' },
+      { id: '0JOWyv4Y8Ig', title: 'Perigos do fumo passivo' },
+      { id: '2sXALSPa9po', title: 'Vida urbana e saúde' },
+      { id: 'F6CYAZ3uAe8', title: 'Alergias respiratórias' },
+      { id: 'ULerIwlBbAQ', title: 'A importância do ar puro para a saúde' },
+      { id: 'msAzgOehrlU', title: 'Ar Puro - Treinamento feira de Saúde' },
+    ],
   },
 ];
 

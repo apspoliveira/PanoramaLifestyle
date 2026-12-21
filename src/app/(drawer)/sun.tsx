@@ -1,12 +1,15 @@
 import { MaterialIcons } from '@expo/vector-icons';
+import { useLocalSearchParams, usePathname } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { HealthTip } from '@/components/wellness/HealthTip';
-import { CounterCard, VideoCard } from '@/components/pillar';
-import { Card, CardTitle, DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
+import { CounterCard } from '@/components/pillar';
+import { Card, DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
+import { ChecklistItemCard, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
+import { recordRecent, videoHref } from '@/services/recents';
 import { dailyKey, useStoredNumber } from '@/services/storage';
 import { Colors } from '@/theme';
 import { Type } from '@/typography';
@@ -31,10 +34,32 @@ const HINT_KEYS: StringKey[] = [
   'hint_sun_9',
   'hint_sun_10',
 ];
-// The two previous videos were removed from YouTube (oEmbed 404). This one is "Saúde com Estilo - Luz Solar",
-// from the official Adventistas Brasil channel. Set an ID for the vitamin D video to show a second one.
-const BENEFITS_VIDEO_ID: string | undefined = '5mvinQkGbm4';
-const VITAMIN_D_VIDEO_ID: string | undefined = undefined;
+// Four video cards, each with its own list; "Outro vídeo" switches within the list.
+const BENEFITS_VIDEOS: ChecklistVideo[] = [
+  { id: '5mvinQkGbm4', title: 'Saúde com Estilo - Luz Solar' },
+  { id: 'uZ0cnEOuL-Q', title: 'A importância da luz solar para a saúde' },
+  { id: 'L4MMc59jmxk', title: 'Os Oito Remédios Naturais - Luz Solar' },
+  { id: 'pOsVx1PE3f8', title: 'Luz Solar, com Rute Ferreira (Rede NEWSTART)' },
+  { id: 'Nc2HRtK5bBs', title: 'Oito Hábitos para uma Vida Melhor: Luz Solar' },
+  { id: 'oJPQJcVO-nU', title: 'Vida e Saúde na AMA: Luz Solar' },
+];
+const VITAMIN_D_VIDEOS: ChecklistVideo[] = [
+  { id: '1QaprloI2So', title: 'Vamos Falar de Saúde? Vitamina D' },
+  { id: 'XTvesV0Naf4', title: 'Terapia nutricional com vitamina D' },
+  { id: 'RHveyV_65Kc', title: 'Vitamina D, parte dos 8 remédios naturais' },
+  { id: '5cjFRKJixuo', title: 'Vitamina D - Parte 2' },
+  { id: 'cMRYRANtQGU', title: 'Vitamina D - Parte 2 (2019)' },
+];
+const MOOD_VIDEOS: ChecklistVideo[] = [
+  { id: 'EMDlJR--ets', title: 'A luz solar contra a depressão' },
+  { id: 'bAbmgy-Vwys', title: 'Vitamina D e sua importância para o humor' },
+];
+const CARE_VIDEOS: ChecklistVideo[] = [
+  { id: 'lf-0vYxKsIE', title: 'Ossos fortes' },
+  { id: 'xpZbQn59yhQ', title: 'Luz solar - Segredinhos de Saúde' },
+  { id: 'TN1N7NTvq-s', title: 'Câncer de pele e pintas' },
+  { id: 'ZNpAQ4Wwg7Y', title: 'Vamos Falar de Saúde? Osteoporose' },
+];
 
 export default function SunScreen() {
   const { t } = useI18n();
@@ -43,10 +68,14 @@ export default function SunScreen() {
   const wide = width >= 560;
   const [minutes, setMinutes] = useStoredNumber(dailyKey('sun_mins', date));
 
-  const videos = [
-    { id: BENEFITS_VIDEO_ID, title: t('sun_benefits_label') },
-    { id: VITAMIN_D_VIDEO_ID, title: t('sun_vitamin_d_label') },
-  ].filter((video) => video.id);
+  const pathname = usePathname();
+  const { video: wanted } = useLocalSearchParams<{ video?: string }>();
+  const slots = [
+    { key: 'benefits', label: t('sun_benefits_label'), videos: BENEFITS_VIDEOS },
+    { key: 'vitd', label: t('sun_vitamin_d_label'), videos: VITAMIN_D_VIDEOS },
+    { key: 'mood', label: t('sun_mood_label'), videos: MOOD_VIDEOS },
+    { key: 'care', label: t('sun_care_label'), videos: CARE_VIDEOS },
+  ];
 
   return (
     <ScreenScroll background={COLOR}>
@@ -70,11 +99,29 @@ export default function SunScreen() {
           }}
         />
 
-        {videos.length > 0 && <SectionTitle>{t('videos_title')}</SectionTitle>}
+        <SectionTitle>{t('videos_title')}</SectionTitle>
         <View style={styles.grid}>
-          {videos.map((video) => (
-            <View key={video.title} style={wide ? styles.cellWide : styles.cellFull}>
-              <VideoCard videoId={video.id} header={<CardTitle color={COLOR}>{video.title}</CardTitle>} />
+          {slots.map((slot) => (
+            <View key={`${slot.key}:${wanted ?? ''}`} style={wide ? styles.cellWide : styles.cellFull}>
+              <ChecklistItemCard
+                storageKey={`sun_video_${slot.key}`}
+                label={slot.label}
+                videos={slot.videos}
+                wantedVideo={wanted}
+                color={COLOR}
+                dark={false}
+                showCheckbox={false}
+                onPlay={(videoId, videoTitle) =>
+                  recordRecent({
+                    id: videoId,
+                    kind: 'talk',
+                    title: videoTitle ?? slot.label,
+                    category: t('nav_sun'),
+                    href: videoHref(pathname, videoId),
+                    categoryHref: pathname,
+                  })
+                }
+              />
             </View>
           ))}
         </View>

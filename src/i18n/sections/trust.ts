@@ -1,17 +1,17 @@
 export const pt = {
-  "trust_gratitude": "PRATICAR GRATIDÃO",
-  "trust_meditation": "MEDITAÇÃO BÍBLICA",
-  "trust_prayer": "TEMPO DE ORAÇÃO",
-  "trust_rest": "DESCANSO ESPIRITUAL",
-  "trust_section": "EXERCÍCIOS DE CONFIANÇA",
+  "trust_gratitude": "AGRADECER",
+  "trust_meditation": "LER E MEDITAR A BÍBLIA",
+  "trust_prayer": "ORAR",
+  "trust_rest": "DESCANSAR EM DEUS",
+  "trust_section": "HÁBITOS DE HOJE",
   "trust_title": "Confiança"
 };
 
 export const en = {
-  "trust_gratitude": "PRACTICE GRATITUDE",
-  "trust_meditation": "BIBLE MEDITATION",
-  "trust_prayer": "PRAYER TIME",
-  "trust_rest": "SPIRITUAL REST",
-  "trust_section": "TRUST EXERCISES",
+  "trust_gratitude": "GIVE THANKS",
+  "trust_meditation": "READ AND MEDITATE ON THE BIBLE",
+  "trust_prayer": "PRAY",
+  "trust_rest": "REST IN GOD",
+  "trust_section": "TODAY'S HABITS",
   "trust_title": "Trust in God"
 };

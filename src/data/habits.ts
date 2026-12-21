@@ -11,7 +11,7 @@ export const HABIT_PREFIXES: Record<SectionId, string[]> = {
   sun: [],
   air: ['air_fresh', 'air_vent', 'air_deep', 'air_clean'],
   temperance: ['temp_subst', 'temp_caff', 'temp_bal', 'temp_self'],
-  rest: ['rest_hours', 'rest_screens', 'rest_sched', 'rest_env'],
+  rest: ['rest_hours', 'rest_screens', 'rest_sched', 'rest_env', 'rest_dinner'],
   trust: ['trust_prayer', 'trust_medit', 'trust_gratitude', 'trust_rest'],
 };
 
