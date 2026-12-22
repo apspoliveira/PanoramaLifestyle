@@ -6,11 +6,10 @@ import { Card, SectionTitle } from '@/components/ui';
 import { useDoneCount } from '@/components/wellness/HabitSummary';
 import { OTHER_HABITS, HABIT_PREFIXES } from '@/data/habits';
 import { useI18n } from '@/i18n';
-import { dailyKey, useStoredNumber } from '@/services/storage';
 import { sectionById } from '@/theme';
 import { Type } from '@/typography';
 import { today } from '@/utils/dates';
-import { WALK_GOAL, WALK_PREFIX } from '@/components/wellness/WorkoutTracker';
+import { useActivityMinutes, WALK_GOAL } from '@/components/wellness/WorkoutTracker';
 
 const toRefs = (prefixes: string[]) => prefixes.map((prefix) => ({ prefix, label: '' }));
 const EXERCISES = toRefs(HABIT_PREFIXES.workout);
@@ -20,7 +19,7 @@ const OTHERS = toRefs(OTHER_HABITS);
 export function TodaySummary({ titleColor }: { titleColor: string }) {
   const { t } = useI18n();
   const date = today();
-  const [walk] = useStoredNumber(dailyKey(WALK_PREFIX, date));
+  const { total: minutes } = useActivityMinutes(date);
   const exercises = useDoneCount(EXERCISES, date);
   const habits = useDoneCount(OTHERS, date);
   const workout = sectionById('workout').color;
@@ -32,10 +31,10 @@ export function TodaySummary({ titleColor }: { titleColor: string }) {
       <Card padding={0} style={styles.card}>
         <View style={styles.row}>
           <Tile
-            label={t('tracker_walk')}
-            value={`${walk}/${WALK_GOAL}`}
+            label={t('tracker_move')}
+            value={`${minutes}/${WALK_GOAL}`}
             unit="min"
-            ratio={walk / WALK_GOAL}
+            ratio={minutes / WALK_GOAL}
             color={workout}
             href="/workout"
           />
