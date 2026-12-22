@@ -1,6 +1,7 @@
 import { WorkoutSummary } from '@/components/wellness/WorkoutTracker';
 import { ChecklistScreen, type ChecklistItem } from '@/components/wellness/ChecklistScreen';
-import { cardioVideos, flexibilityVideos, infoVideos, lightVideos, strengthVideos } from '@/data/workoutVideos';
+import { cardioVideos, flexibilityVideos, infoVideos, lightVideos, shortVideos, strengthVideos } from '@/data/workoutVideos';
+import { ShortVideos } from '@/components/wellness/ShortVideos';
 import type { StringKey } from '@/i18n/strings';
 
 const hintKeys: StringKey[] = [
@@ -56,6 +57,7 @@ export default function WorkoutScreen() {
       sectionTitleKey="videos_title"
       items={checklistItems}
       browse
+      footer={<ShortVideos videos={shortVideos} />}
       tickable={false}
     />
   );
