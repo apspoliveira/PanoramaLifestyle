@@ -6,7 +6,7 @@ export const HABIT_PREFIXES: Record<SectionId, string[]> = {
   talks: [],
   settings: [],
   nutrition: ['nutrition_fruit_veg', 'nutrition_whole_grains', 'nutrition_legumes', 'nutrition_limit_processed'],
-  workout: ['workout_strength', 'workout_cardio', 'workout_flexibility', 'workout_light'],
+  workout: [], // no tick boxes: exercise is logged in minutes
   water: ['water_hydro'],
   sun: [],
   air: ['air_fresh', 'air_vent', 'air_deep', 'air_clean'],
@@ -15,7 +15,5 @@ export const HABIT_PREFIXES: Record<SectionId, string[]> = {
   trust: ['trust_prayer', 'trust_medit', 'trust_gratitude', 'trust_rest'],
 };
 
-/** Every habit except the exercise ones, which have their own tile on the home summary. */
-export const OTHER_HABITS: string[] = Object.entries(HABIT_PREFIXES)
-  .filter(([section]) => section !== 'workout')
-  .flatMap(([, prefixes]) => prefixes);
+/** Every daily habit of every pillar. */
+export const ALL_HABITS: string[] = Object.values(HABIT_PREFIXES).flat();

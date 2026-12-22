@@ -16,11 +16,13 @@ export function LazyYouTube({
   title,
   onPlay,
   autoPlay = false,
+  onWatched,
 }: {
   videoId: string;
   title?: string;
   onPlay?: () => void;
   autoPlay?: boolean;
+  onWatched?: () => void;
 }) {
   const [playing, setPlaying] = useState(autoPlay);
   const [thumbFailed, setThumbFailed] = useState(false);
@@ -33,7 +35,10 @@ export function LazyYouTube({
     <Pressable
       role="link"
       aria-label={t('video_open_youtube')}
-      onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${videoId}`)}
+      onPress={() => {
+        onPlay?.();
+        Linking.openURL(`https://www.youtube.com/watch?v=${videoId}`);
+      }}
       hitSlop={8}
       style={styles.openLink}>
       <MaterialIcons name="open-in-new" size={18} color="#FFFFFF" />
@@ -43,7 +48,7 @@ export function LazyYouTube({
   if (playing) {
     return (
       <View>
-        <YouTubeEmbed videoId={videoId} autoplay />
+        <YouTubeEmbed videoId={videoId} autoplay onWatched={onWatched} />
         {openLink}
       </View>
     );

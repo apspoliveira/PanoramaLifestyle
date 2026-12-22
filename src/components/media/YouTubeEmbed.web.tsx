@@ -1,19 +1,46 @@
-import { createElement } from 'react';
+import { createElement, useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useWatchTimer } from './useWatchTimer';
 import type { YouTubeEmbedProps } from './YouTubeEmbed';
 
-export function YouTubeEmbed({ videoId, height, autoplay = false }: YouTubeEmbedProps) {
+const PLAYING = 1;
+
+export function YouTubeEmbed({ videoId, height, autoplay = false, onWatched }: YouTubeEmbedProps) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const setPlaying = useWatchTimer(onWatched);
+
+  // The embedded player reports its state by postMessage once we say we are listening.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow || typeof event.data !== 'string') return;
+      try {
+        const { event: name, info } = JSON.parse(event.data);
+        const playerState = name === 'onStateChange' ? info : info?.playerState;
+        if (typeof playerState === 'number') setPlaying(playerState === PLAYING);
+      } catch {
+        // Not a player message.
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [setPlaying]);
+
+  const listen = () =>
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: videoId, channel: 'widget' }), 'https://www.youtube.com');
+
   // youtube.com (not -nocookie): the nocookie host is blocked by several browsers/extensions, leaving a black box.
   const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
   const origin = typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
   const autoplayParameter = autoplay ? '&autoplay=1' : '';
-  const src = `${embedUrl}?playsinline=1&rel=0${autoplayParameter}${origin}`;
+  const src = `${embedUrl}?playsinline=1&rel=0&enablejsapi=1${autoplayParameter}${origin}`;
 
   return (
     <View style={[styles.frame, height ? { height } : styles.ratio]}>
       {createElement('iframe', {
         src,
+        ref: frame,
+        onLoad: listen,
         title: 'YouTube video',
         allow: 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen',
         allowFullScreen: true,

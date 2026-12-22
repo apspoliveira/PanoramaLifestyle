@@ -88,3 +88,18 @@ export const useStoredBool = (key: string) => useStored(key, false, getBool, set
 
 export const useStoredNumber = (key: string) =>
   useStored(key, 0, (k) => getNumber(k, 0), setNumber);
+
+async function getList(key: string): Promise<string[]> {
+  try {
+    const value: unknown = JSON.parse((await getString(key)) ?? '[]');
+    return Array.isArray(value) ? value.filter((v) => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+const setList = (key: string, value: string[]) => setString(key, JSON.stringify(value));
+
+const emptyList: string[] = [];
+
+export const useStoredList = (key: string) => useStored(key, emptyList, getList, setList);

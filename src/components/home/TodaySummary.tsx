@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card, SectionTitle } from '@/components/ui';
 import { useDoneCount } from '@/components/wellness/HabitSummary';
-import { OTHER_HABITS, HABIT_PREFIXES } from '@/data/habits';
+import { ALL_HABITS } from '@/data/habits';
 import { useI18n } from '@/i18n';
 import { sectionById } from '@/theme';
 import { Type } from '@/typography';
@@ -12,16 +12,14 @@ import { today } from '@/utils/dates';
 import { useActivityMinutes, WALK_GOAL } from '@/components/wellness/WorkoutTracker';
 
 const toRefs = (prefixes: string[]) => prefixes.map((prefix) => ({ prefix, label: '' }));
-const EXERCISES = toRefs(HABIT_PREFIXES.workout);
-const OTHERS = toRefs(OTHER_HABITS);
+const HABITS = toRefs(ALL_HABITS);
 
 /** Today's numbers from the exercise and habit checklists, each tile opening where it is edited. */
 export function TodaySummary({ titleColor }: { titleColor: string }) {
   const { t } = useI18n();
   const date = today();
   const { total: minutes } = useActivityMinutes(date);
-  const exercises = useDoneCount(EXERCISES, date);
-  const habits = useDoneCount(OTHERS, date);
+  const habits = useDoneCount(HABITS, date);
   const workout = sectionById('workout').color;
   const talks = sectionById('talks').color;
 
@@ -40,22 +38,13 @@ export function TodaySummary({ titleColor }: { titleColor: string }) {
           />
           <View style={styles.divider} />
           <Tile
-            label={t('home_workouts_today')}
-            value={`${exercises}/${EXERCISES.length}`}
-            ratio={exercises / EXERCISES.length}
-            color={workout}
-            href="/workout"
-          />
-          <View style={styles.divider} />
-          <Tile
             label={t('home_habits_short')}
-            value={`${habits}/${OTHERS.length}`}
-            ratio={habits / OTHERS.length}
+            value={`${habits}/${HABITS.length}`}
+            ratio={habits / HABITS.length}
             color={talks}
             href="/talks"
           />
         </View>
-        <Text style={styles.hint}>{t('home_workouts_hint')}</Text>
       </Card>
     </>
   );
@@ -87,7 +76,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'stretch' },
   divider: { width: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)' },
   tile: { flex: 1, padding: 12, gap: 4, minHeight: 76 },
-  hint: { ...Type.caption, color: '#49454F', paddingHorizontal: 12, paddingBottom: 12 },
   label: { ...Type.eyebrow, color: '#49454F' },
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   value: { ...Type.title, color: '#1C1B1F', fontVariant: ['tabular-nums'] },

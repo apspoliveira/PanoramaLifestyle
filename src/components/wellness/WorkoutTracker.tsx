@@ -6,7 +6,7 @@ import { Card } from '@/components/ui';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
-import { dailyKey, useStoredBool, useStoredNumber } from '@/services/storage';
+import { dailyKey, useStoredNumber } from '@/services/storage';
 import { sectionById } from '@/theme';
 import { Type } from '@/typography';
 
@@ -30,9 +30,15 @@ const ACTIVITIES = [
 ] as const satisfies readonly { id: string; labelKey: StringKey; icon: string }[];
 type ActivityId = (typeof ACTIVITIES)[number]['id'];
 
-/** Today's minutes per activity; walking keeps its original key so old records still count. */
+/** Walking keeps its original key so old records still count. */
+const minutesKey = (id: ActivityId, date: string) => dailyKey(id === 'walk' ? WALK_PREFIX : `workout_mins_${id}`, date);
+
+/** Every storage key that adds up to one day's movement. */
+export const activityKeys = (date: string) => ACTIVITIES.map((activity) => minutesKey(activity.id, date));
+
+/** Today's minutes per activity. */
 export function useActivityMinutes(date: string) {
-  const key = (id: ActivityId) => dailyKey(id === 'walk' ? WALK_PREFIX : `workout_mins_${id}`, date);
+  const key = (id: ActivityId) => minutesKey(id, date);
   const stored = {
     walk: useStoredNumber(key('walk')),
     run: useStoredNumber(key('run')),
@@ -46,21 +52,9 @@ export function useActivityMinutes(date: string) {
   const total = ACTIVITIES.reduce((sum, activity) => sum + stored[activity.id][0], 0);
   return { stored, total };
 }
-/** Same prefixes as the checklist cards of the exercise screens. */
-const HABIT_PREFIXES = ['workout_strength', 'workout_cardio', 'workout_flexibility'] as const;
-
-/** How many of today's three exercises are ticked; the checklist cards write the same keys. */
-function useHabits(date: string) {
-  const [strength] = useStoredBool(dailyKey(HABIT_PREFIXES[0], date));
-  const [cardio] = useStoredBool(dailyKey(HABIT_PREFIXES[1], date));
-  const [flexibility] = useStoredBool(dailyKey(HABIT_PREFIXES[2], date));
-  const flags = [strength, cardio, flexibility];
-  return { done: flags.filter(Boolean).length, total: flags.length };
-}
-
 /**
  * The whole "today" panel of the exercise screen, in plain words: pick the activity
- * and log its minutes; the three exercise videos below carry their own tick boxes.
+ * and log its minutes; the exercise videos come below.
  */
 export function WorkoutSummary() {
   const { t } = useI18n();
@@ -71,9 +65,7 @@ export function WorkoutSummary() {
   const activity = ACTIVITIES.find((a) => a.id === activityId) ?? ACTIVITIES[0];
   const [current, setCurrent] = stored[activityId];
   const logged = ACTIVITIES.filter((a) => stored[a.id][0] > 0);
-  const { done, total } = useHabits(date);
   const reached = minutes >= WALK_GOAL;
-  const dayDone = reached && done === total;
 
   // Holding a button keeps adding, so 30 minutes does not take six taps.
   const latest = useRef(current);
@@ -153,13 +145,6 @@ export function WorkoutSummary() {
       {logged.length > 0 && (
         <Text style={styles.summary}>{logged.map((a) => `${t(a.labelKey)} ${stored[a.id][0]} min`).join(' · ')}</Text>
       )}
-
-      {dayDone && (
-        <View style={[styles.banner, { backgroundColor: `${COLOR}1F` }]}>
-          <MaterialIcons name="emoji-events" size={22} color={COLOR} />
-          <Text style={styles.bannerText}>{t('tracker_day_done', total)}</Text>
-        </View>
-      )}
     </Card>
   );
 }
@@ -208,6 +193,4 @@ const styles = StyleSheet.create({
   stepButton: { width: 44, height: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(0, 0, 0, 0.08)', overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3, backgroundColor: COLOR },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, margin: 12, marginTop: 0, borderRadius: 12, padding: 12 },
-  bannerText: { ...Type.label, flex: 1, color: '#1C1B1F' },
 });

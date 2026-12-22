@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useDateParam } from '@/hooks/useDateParam';
+import { useWatched } from '@/hooks/useWatched';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { recordRecent, videoHref, type RecentKind } from '@/services/recents';
@@ -73,6 +74,8 @@ interface Props {
   footer?: ReactNode;
   /** Adds the "see all videos" list under each player. */
   browse?: boolean;
+  /** Off on screens without daily tick boxes. */
+  tickable?: boolean;
 }
 
 /** Shared layout of the Workout, Temperance, Air, Rest and Trust fragments. */
@@ -87,6 +90,7 @@ export function ChecklistScreen({
   habitSummary = true,
   footer,
   browse = false,
+  tickable = true,
 }: Props) {
   const { t } = useI18n();
   const date = useDateParam();
@@ -125,7 +129,7 @@ export function ChecklistScreen({
                 wantedVideo={wantedVideo}
                 color={color}
                 dark={dark}
-                showCheckbox={!habitSummary}
+                showCheckbox={tickable && !habitSummary}
                 browse={browse}
                 onPlay={(videoId, videoTitle) =>
                   recordRecent({
@@ -177,6 +181,8 @@ export function ChecklistItemCard({
   const videoId = typeof video === 'string' ? video : video?.id;
   const videoTitle = typeof video === 'string' ? undefined : video?.title;
   const minutes = typeof video === 'string' ? undefined : video?.minutes;
+  const watched = useWatched();
+  const seen = watched.has(videoId ?? '');
   // A video picked from the list starts right away.
   const [pickedId, setPickedId] = useState<string>();
   const listed = useMemo(() => ordered.filter((v): v is ChecklistVideo => typeof v !== 'string'), [ordered]);
@@ -207,6 +213,7 @@ export function ChecklistItemCard({
       videoTitle={videoTitle}
       header={checkbox}
       onPlay={onPlay && (() => onPlay(videoId, videoTitle))}
+      onWatched={() => watched.mark(videoId)}
       footer={
         <>
         <View style={styles.videoFooter}>
@@ -229,10 +236,17 @@ export function ChecklistItemCard({
             </Pressable>
           )}
         </View>
+        {browse && seen && (
+          <View style={[styles.seen, { backgroundColor: `${color}1F` }]}>
+            <MaterialIcons name="check-circle" size={18} color={color} />
+            <Text style={[styles.otherVideoText, { color: readableOnWhite(color) }]}>{t('video_seen')}</Text>
+          </View>
+        )}
         {browse && listed.length > 1 && (
           <VideoList
             videos={listed}
             currentId={videoId}
+            isWatched={watched.has}
             color={color}
             onSelect={(next) => {
               setPickedId(next.id);
@@ -256,4 +270,5 @@ const styles = StyleSheet.create({
   videoTitle: { ...Type.caption, color: '#49454F' },
   otherVideo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 12 },
   otherVideoText: { ...Type.label },
+  seen: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 36, marginTop: 8, borderRadius: 18 },
 });

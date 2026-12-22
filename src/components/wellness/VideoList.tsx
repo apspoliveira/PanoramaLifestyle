@@ -16,11 +16,13 @@ const PAGE_SIZE = 5;
 export function VideoList({
   videos,
   currentId,
+  isWatched,
   color,
   onSelect,
 }: {
   videos: ChecklistVideo[];
   currentId: string;
+  isWatched: (id: string) => boolean;
   color: string;
   onSelect: (video: ChecklistVideo) => void;
 }) {
@@ -29,6 +31,7 @@ export function VideoList({
   const [page, setPage] = useState(0);
   const pages = Math.ceil(videos.length / PAGE_SIZE);
   const ink = readableOnWhite(color);
+  const seenCount = videos.filter((v) => isWatched(v.id)).length;
 
   const toggle = () => {
     // Open on the page that holds the video in the player.
@@ -49,6 +52,7 @@ export function VideoList({
 
       {open && (
         <>
+          {seenCount > 0 && <Text style={[styles.minutes, styles.count]}>{t('video_seen_count', seenCount, videos.length)}</Text>}
           {videos.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((video) => {
             const current = video.id === currentId;
             return (
@@ -68,8 +72,11 @@ export function VideoList({
                   <Text numberOfLines={2} style={styles.title}>
                     {cleanVideoTitle(video.title ?? '')}
                   </Text>
-                  {!!video.minutes && <Text style={styles.minutes}>{video.minutes} min</Text>}
+                  <Text style={styles.minutes}>
+                    {[video.minutes ? `${video.minutes} min` : '', isWatched(video.id) ? t('video_seen') : ''].filter(Boolean).join(' · ')}
+                  </Text>
                 </View>
+                {isWatched(video.id) && <MaterialIcons name="check-circle" size={20} color={color} aria-label={t('video_seen')} />}
               </Pressable>
             );
           })}
@@ -121,6 +128,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   title: { ...Type.caption, color: '#1C1B1F' },
   minutes: { ...Type.micro, color: '#49454F', fontVariant: ['tabular-nums'] },
+  count: { textAlign: 'center' },
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
   pageButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

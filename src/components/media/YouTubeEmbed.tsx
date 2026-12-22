@@ -2,14 +2,19 @@ import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
 
+import { useWatchTimer } from './useWatchTimer';
+
 export interface YouTubeEmbedProps {
   videoId: string;
   /** Defaults to a 16:9 box matching the available width. */
   height?: number;
   autoplay?: boolean;
+  /** Called once, after 30 seconds of actual playback. */
+  onWatched?: () => void;
 }
 
-export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false, onWatched }: YouTubeEmbedProps) {
+  const setPlaying = useWatchTimer(onWatched);
   const [width, setWidth] = useState(0);
   const height = fixedHeight ?? Math.round((width * 9) / 16);
   const handleLayout = (event: LayoutChangeEvent) => {
@@ -24,6 +29,7 @@ export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false }:
           width={width}
           videoId={videoId}
           play={autoplay}
+          onChangeState={(state: string) => setPlaying(state === 'playing')}
           webViewProps={{ allowsInlineMediaPlayback: true, mediaPlaybackRequiresUserAction: false }}
         />
       )}
