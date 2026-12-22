@@ -17,6 +17,10 @@ export const pt = {
   "nutrition_prev_day": "Dia anterior",
   "nutrition_next_day": "Dia seguinte",
   "video_other": "Outro vídeo",
+  "video_see_all": "Ver todos os vídeos (%s)",
+  "video_hide_list": "Esconder a lista",
+  "video_page_previous": "Vídeos anteriores",
+  "video_page_next": "Vídeos seguintes",
   "tracker_today": "Hoje",
   "tracker_habits": "%1$d de %2$d exercícios",
   "tracker_minutes_of": "%1$d de %2$d min",
@@ -32,6 +36,7 @@ export const pt = {
   "ex_walk_help": "Registe quantos minutos caminhou. O ideal é %1$d minutos por dia.",
   "habits_title": "Hábitos de hoje",
   "habits_count": "%1$d/%2$d feitos",
+  "habits_all_done": "Tudo feito por hoje. Parabéns!",
   "tracker_undo": "Menos 5 minutos"
 };
 
@@ -54,6 +59,10 @@ export const en = {
   "nutrition_prev_day": "Previous day",
   "nutrition_next_day": "Next day",
   "video_other": "Another video",
+  "video_see_all": "See all videos (%s)",
+  "video_hide_list": "Hide the list",
+  "video_page_previous": "Previous videos",
+  "video_page_next": "Next videos",
   "tracker_today": "Today",
   "tracker_habits": "%1$d of %2$d exercises",
   "tracker_minutes_of": "%1$d of %2$d min",
@@ -69,5 +78,6 @@ export const en = {
   "ex_walk_help": "Log how many minutes you walked. The ideal is %1$d minutes a day.",
   "habits_title": "Today's habits",
   "habits_count": "%1$d/%2$d done",
+  "habits_all_done": "All done for today. Well done!",
   "tracker_undo": "Minus 5 minutes"
 };

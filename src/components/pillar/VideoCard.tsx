@@ -14,6 +14,7 @@ interface VideoCardProps {
   videoTitle?: string;
   background?: string;
   onPlay?: () => void;
+  autoPlay?: boolean;
   /** Shown under the player. */
   footer?: ReactNode;
 }
@@ -25,6 +26,7 @@ export function VideoCard({
   videoTitle,
   background = Colors.white,
   onPlay,
+  autoPlay,
   footer,
 }: VideoCardProps) {
   const { t } = useI18n();
@@ -32,7 +34,7 @@ export function VideoCard({
     <Card color={background} style={{ marginBottom: 16 }}>
       {header}
       {videoId ? (
-        <LazyYouTube videoId={videoId} title={videoTitle} onPlay={onPlay} />
+        <LazyYouTube key={videoId} videoId={videoId} title={videoTitle} onPlay={onPlay} autoPlay={autoPlay} />
       ) : (
         <View style={styles.placeholder}>
           <Text style={styles.placeholderText}>{t('video_soon')}</Text>

@@ -28,12 +28,20 @@ const checklistItems: ChecklistItem[] = [
     { id: 'vDuZyDAiNq0', title: 'Saúde com Estilo - Temperança' },
     { id: 'TUwL1-y2UgQ', title: 'Dependente químico' },
     { id: 'Fz_DAk1OASc', title: 'Para vencer o tabaco' },
+    { id: 'VZ9ryFy630Y', title: 'O que evitar para uma melhor saúde' },
+    { id: 'CmQDaIxWr0E', title: 'Tabagismo - Parte 1' },
+    { id: 'dvlj5s4Uo9w', title: 'Dia Mundial Sem Tabaco - Parte 1' },
+    { id: 'SzP9nMJaiRQ', title: 'Dia Mundial Sem Tabaco - Parte 2' },
   ] },
   // Topic: caffeine use.
   { prefix: 'temp_caff', labelKey: 'temp_caffeine', videos: [
     { id: 't9uNgDtT6pE', title: 'Café e cafeína' },
     { id: 'SDQCjG0hht8', title: 'Efeitos da cafeína no corpo' },
     { id: 'c6tQTCXKhy8', title: 'A cafeína traz benefícios para nossa mente?' },
+    { id: 'WF64igDdq9k', title: 'O lado obscuro do café' },
+    { id: 'gQ8g1aLRKak', title: 'Os efeitos da cafeína no cérebro' },
+    { id: 'Lkr9hsWzq2w', title: 'Consumo de café - Parte 1' },
+    { id: 'YOXkIPr5oVQ', title: 'Bebidas energéticas e isotónicos' },
   ] },
   // Topic: balance and moderation.
   { prefix: 'temp_bal', labelKey: 'temp_balance', videos: [
@@ -41,7 +49,6 @@ const checklistItems: ChecklistItem[] = [
     { id: 'TA7HYpUqAGM', title: 'Como encontrar a felicidade e manter o equilíbrio' },
     { id: '0n2sdUMJjCM', title: 'Menos açúcar, mais vida' },
     { id: 'NY7JTSC7at8', title: 'Temperança - Oito remédios naturais' },
-    { id: 'kQ2pDyQVfWY', title: 'Temperança - Oito Remédios Naturais' },
     { id: 'BzMEk7VT_2c', title: 'Vida simples' },
     { id: 'gtj_AEG9h9E', title: 'A reforma de saúde' },
     { id: 'g3cmOcLb2VQ', title: 'Oito Remédios Naturais - Temperança' },
@@ -53,7 +60,6 @@ const checklistItems: ChecklistItem[] = [
     { id: 'Ds9OAzs9ThY', title: 'Como desenvolver a serenidade' },
     { id: 'UtuOsHJqoSo', title: 'Viciados em informação' },
     { id: '30gF-O29LE0', title: 'Mudança de hábitos' },
-    { id: 'BuLZMYL1tXI', title: 'Temperança, 7.º dos 8 remédios naturais' },
   ] },
 ];
 

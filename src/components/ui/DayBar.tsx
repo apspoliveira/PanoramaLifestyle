@@ -6,6 +6,8 @@ import { useI18n } from '@/i18n';
 import { Colors, type SectionId } from '@/theme';
 import { formatDate, parseDate, today } from '@/utils/dates';
 import { Fonts, Type } from '@/typography';
+import { useScreenBackground } from './ScreenScroll';
+import { onColor, readableOnWhite } from '@/utils/colors';
 
 type IconName = 'chevron-left' | 'chevron-right' | 'calendar-month';
 
@@ -23,6 +25,7 @@ export function DayBar({
   calendarSection?: SectionId;
 }) {
   const { t, language } = useI18n();
+  const background = useScreenBackground() ?? color;
   const isToday = date === today();
   const formatted = parseDate(date).toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long' });
   const label = formatted.charAt(0).toUpperCase() + formatted.slice(1);
@@ -36,10 +39,10 @@ export function DayBar({
     <View style={styles.dayBar}>
       <RoundButton icon="chevron-left" color={color} label={t('nutrition_prev_day')} onPress={() => goToDay(-1)} />
       <View style={styles.dayText}>
-        <Text style={styles.dayLabel} numberOfLines={2}>{label}</Text>
+        <Text style={[styles.dayLabel, { color: onColor(background) }]} numberOfLines={2}>{label}</Text>
         {!isToday && (
-          <Pressable role="button" onPress={() => router.setParams({ date: today() })} hitSlop={8} style={styles.todayChip}>
-            <Text style={styles.todayText}>{t('nutrition_today')}</Text>
+          <Pressable role="button" onPress={() => router.setParams({ date: today() })} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.todayChip}>
+            <Text style={[styles.todayText, { color: onColor(background) }]}>{t('nutrition_today')}</Text>
           </Pressable>
         )}
       </View>
@@ -63,7 +66,7 @@ function RoundButton({ icon, color, label, onPress }: { icon: IconName; color: s
       aria-label={label}
       onPress={onPress}
       style={({ pressed }) => [styles.round, pressed && { opacity: 0.8 }]}>
-      <MaterialIcons name={icon} size={24} color={color} />
+      <MaterialIcons name={icon} size={24} color={readableOnWhite(color, 3)} />
     </Pressable>
   );
 }
@@ -72,7 +75,7 @@ const styles = StyleSheet.create({
   dayBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 20 },
   dayText: { flex: 1, alignItems: 'center', gap: 4 },
   dayLabel: { fontFamily: Fonts.heading, fontSize: 20, lineHeight: 26, color: '#FFFFFF', textAlign: 'center' },
-  todayChip: { backgroundColor: 'rgba(255, 255, 255, 0.25)', borderRadius: 14, paddingHorizontal: 12, minHeight: 28, justifyContent: 'center' },
+  todayChip: { backgroundColor: 'rgba(255, 255, 255, 0.25)', borderRadius: 14, paddingHorizontal: 12, minHeight: 36, justifyContent: 'center' },
   todayText: { ...Type.label, color: '#FFFFFF' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.15)' },
 });

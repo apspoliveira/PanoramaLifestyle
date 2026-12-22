@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 import { useI18n, type Translate } from '@/i18n';
 import { Card } from '@/components/ui';
 import { Fonts, Type } from '@/typography';
+import { readableOnWhite } from '@/utils/colors';
 
 // bible-api.com dropped its "almeida" translation and the "?random=verse" query (both now 404).
 // It still serves Almeida Revista e Corrigida (arc1911) and the Berean Standard Bible (bsb) by
@@ -78,9 +79,9 @@ export function BibleVerseCard({ color }: { color: string }) {
 
   return (
     <Card padding={24} style={styles.card}>
-      <Text style={[styles.title, { color: color }]}>{t('settings_bible_title')}</Text>
+      <Text style={[styles.title, { color: readableOnWhite(color) }]}>{t('settings_bible_title')}</Text>
       <Text style={styles.verse}>{text}</Text>
-      {reference !== '' && <Text style={[styles.reference, { color }]}>{reference}</Text>}
+      {reference !== '' && <Text style={[styles.reference, { color: readableOnWhite(color) }]}>{reference}</Text>}
     </Card>
   );
 }
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   card: {
     marginBottom: 24,
   },
-  title: { ...Type.label, textTransform: 'uppercase', letterSpacing: 0.5, opacity: 0.7,
+  title: { ...Type.label, textTransform: 'uppercase', letterSpacing: 0.5,
     
     marginBottom: 12 },
   verse: { ...Type.lead, fontFamily: Fonts.serifItalic, lineHeight: 28, color: '#000000',

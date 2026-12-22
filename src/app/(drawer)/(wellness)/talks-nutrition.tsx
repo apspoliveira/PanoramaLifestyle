@@ -46,6 +46,8 @@ const fruitVegetableVideos: ChecklistVideo[] = [
   { id: 'uFsMb3oZvjA', title: '39. Brotos para o Pequeno Almoço | Rede NEWSTART' },
   { id: 'Ts9_qlJO3aA', title: '40. Tarte de Tomate | Rede NEWSTART' },
   { id: 'hXXz2w7Zah4', title: '29. Molho de Manjericão para Salada | Rede NEWSTART' },
+  { id: 'FIFyljiHYg0', title: 'Dieta vegetariana reduz doenças do coração' },
+  { id: 'DtQnt6TGsXw', title: 'Vantagens do vegetarianismo' },
 ];
 
 const wholeGrainVideos: ChecklistVideo[] = [
@@ -63,6 +65,9 @@ const wholeGrainVideos: ChecklistVideo[] = [
   { id: 'kC-PlJOqWWA', title: '46. Molho de Abacate e Tomate | Rede NEWSTART' },
   { id: 'v9Y_Q0GHrGU', title: '45. Gnocchi de Espinafres | Rede NEWSTART' },
   { id: '2cAVOtpeD7k', title: '33. Tarte de Beterraba | Rede NEWSTART' },
+  { id: 'yUA1okLFnLg', title: 'Receita de pão 100% integral' },
+  { id: 'GkdCl1xgf-c', title: 'Receita de pão integral' },
+  { id: '9AihGrSVCB0', title: 'Receita de cereal matinal' },
 ];
 
 const legumeVideos: ChecklistVideo[] = [
@@ -84,6 +89,14 @@ const legumeVideos: ChecklistVideo[] = [
   { id: 'iDMVTIlMxA8', title: '32. Creme de Tangerina e Alfarroba | Rede NEWSTART' },
   { id: '-qFA2-0rLdE', title: '31. Rolo de Pão e Arroz | Rede NEWSTART' },
   { id: 'RQ91JC-aHks', title: '35. Hambúrguer Rosa | Rede NEWSTART' },
+  { id: 'EXcfS0OOKFs', title: 'Receita de feijoada' },
+  { id: 'cSFNy4TN0h4', title: 'Receita de sopa de feijão' },
+  { id: 'xsm8dTrNTRc', title: 'Hambúrguer de lentilha' },
+  { id: '9yuq7FpKQSg', title: 'Hambúrguer de grão-de-bico' },
+  { id: '7Xpxegd-RAo', title: 'Receita: Feijão rico' },
+  { id: 'RlnwAsktTgU', title: 'Receita: Bolinho de lentilha com tofu' },
+  { id: 'HLE1KNbF9cY', title: 'Receita: Lentilha com tahine' },
+  { id: 'BULOXw7quD8', title: 'Receita: Creme de abóbora com feijão branco' },
 ];
 
 const limitProcessedVideos: ChecklistVideo[] = [
@@ -100,6 +113,10 @@ const limitProcessedVideos: ChecklistVideo[] = [
   { id: 'B5h1ljdvXdw', title: '23. Pudim de Ananás | Rede NEWSTART' },
   { id: 'NC0IlmXdNn0', title: '41. Húmus de Batata-Doce | Rede NEWSTART' },
   { id: 'T6WbCzzlR30', title: '36. Manteiga de Milho Painço | Rede NEWSTART' },
+  { id: 'I47pYzc_qI0', title: 'Raio X: Sal' },
+  { id: 'ppg97Jf2gYo', title: 'Açúcar branco: como substituir' },
+  { id: 'hupImCcvw0M', title: 'Açúcar e sistema imunológico' },
+  { id: 'PLUSB-AprtY', title: 'Doces: como se livrar do vício de açúcar' },
 ];
 
 const nutVideos: ChecklistVideo[] = [
@@ -112,13 +129,20 @@ const nutVideos: ChecklistVideo[] = [
   { id: 'VKgq23teO6I', title: '42. Crackers de Sementes Rede | NEWSTART' },
   { id: 'SmCpunyLINA', title: '30. Creme de Tâmaras e Nozes | Rede NEWSTART' },
   { id: 'IVSFM6Mzn9g', title: '27. Doce de Mirtilo e Chia | Rede NEWSTART' },
+  { id: 'o2ismbUdG40', title: 'Receita: Patê de castanhas' },
+  { id: 'wjHdUANQq6s', title: 'Receita: Massa de nozes' },
+  { id: 'GFGNcC6XNFs', title: 'Receita: Creme de nozes com abacate' },
+  { id: '_WlgCdeLmeA', title: 'Receita: Bolo de castanha' },
+  { id: 'Jc1kOTdL8EI', title: 'Receita: Bolinho de castanha' },
+  { id: 'f1P2R-5ViAE', title: 'Raio X: Sementes' },
+  { id: 'mpivMl-ltX8', title: 'Leites de castanha-do-pará e de amendoim' },
 ];
 
 const checklistItems: ChecklistItem[] = [
   { prefix: 'nutrition_fruit_veg', labelKey: 'nutrition_check_fruit_veg', videos: fruitVegetableVideos },
   { prefix: 'nutrition_whole_grains', labelKey: 'nutrition_check_whole_grains', videos: wholeGrainVideos },
-  { prefix: 'nutrition_legumes', labelKey: 'nutrition_check_legumes', videos: legumeVideos },
-  { prefix: 'nutrition_nuts', labelKey: 'nutrition_check_nuts', videos: nutVideos },
+  // Legumes, nuts and seeds share one habit, so the page keeps four video cards.
+  { prefix: 'nutrition_legumes', labelKey: 'nutrition_check_legumes', videos: [...legumeVideos, ...nutVideos] },
   { prefix: 'nutrition_limit_processed', labelKey: 'nutrition_check_limit_processed', videos: limitProcessedVideos },
 ];
 

@@ -31,6 +31,10 @@ const checklistItems: ChecklistItem[] = [
       { id: 'RBXqrfv1-co', title: 'Ar puro e atividade física' },
       { id: '2VCGa8NqBQ4', title: 'Ar puro - Centenário de Ellen G. White' },
       'OM_X52rdeds',
+      { id: 'bU3BmtTNy5c', title: 'A importância do ar puro para a saúde' },
+      { id: 'H_t9jKz-GzM', title: 'Ar puro: acelera a cura e previne doenças' },
+      { id: 'pJuaQ_LNFwM', title: 'Vida e Saúde na AMA: Ar Puro' },
+      { id: 'qIccSJhrsbg', title: 'Gincana da Saúde - Sol e Ar Puro' },
     ],
   },
   {

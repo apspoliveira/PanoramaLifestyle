@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.08)',
   },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
-  filter: { minHeight: 40, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(37, 37, 22, 0.45)', justifyContent: 'center' },
+  filter: { minHeight: 44, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(37, 37, 22, 0.45)', justifyContent: 'center' },
   filterSelected: { backgroundColor: palette.ink, borderColor: palette.ink },
   filterText: { ...Type.label, color: palette.ink },
   filterTextSelected: { color: palette.white },

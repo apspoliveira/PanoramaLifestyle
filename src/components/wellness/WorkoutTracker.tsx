@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   help: { ...Type.caption, color: '#49454F', marginTop: 2 },
   counterRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   stepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: `${COLOR}14`, borderRadius: 24, padding: 4 },
-  stepButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  stepButton: { width: 44, height: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   stepperValue: { minWidth: 52, alignItems: 'center' },
   value: { ...Type.title, color: '#1C1B1F', fontVariant: ['tabular-nums'] },
   unit: { ...Type.micro, color: '#49454F' },

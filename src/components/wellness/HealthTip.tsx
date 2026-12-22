@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { rotatingTips } from '@/data/principles';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { Colors, type SectionId } from '@/theme';
 import { Type } from '@/typography';
+import { contrastRatio, readableOnWhite } from '@/utils/colors';
 
 export type HintVariant = 'light' | 'translucent' | 'dark';
 
@@ -65,7 +66,14 @@ export function HealthTip({ hintKeys, intervalMs = 5500, section, extraTips, com
   const translateX = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(1)).current;
   const width = useRef(320);
-  const variantStyle = VARIANTS[variant];
+  const base = VARIANTS[variant];
+  // The translucent card sits on the pillar colour; light colours (sun, water, amber) need dark text for AA contrast.
+  const darkText = variant === 'translucent' && contrastRatio('#FFFFFF', color) < 4.5;
+  const variantStyle = darkText
+    ? { ...base, text: '#1C1B1F', label: '#1C1B1F' }
+    : variant === 'light'
+      ? { ...base, label: readableOnWhite(color) }
+      : base;
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -113,6 +121,16 @@ export function HealthTip({ hintKeys, intervalMs = 5500, section, extraTips, com
         ]}>
         {tips[index % tips.length]}
       </Animated.Text>
+      {reduceMotion && tips.length > 1 && (
+        // Reduce Motion stops the auto-rotation, so the user moves through the tips by hand.
+        <Pressable
+          role="button"
+          aria-label={t('health_hint_next')}
+          onPress={() => setIndex((i) => (i + 1) % tips.length)}
+          style={({ pressed }) => [styles.next, pressed && { opacity: 0.7 }]}>
+          <Text style={[styles.nextText, { color: variantStyle.label ?? color }]}>{t('health_hint_next')}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -128,4 +146,6 @@ const styles = StyleSheet.create({
   compact: { padding: 14, marginBottom: 16, minHeight: 88 },
   label: { ...Type.eyebrow, marginBottom: 8 },
   text: { ...Type.body },
+  next: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 4 },
+  nextText: { ...Type.label },
 });

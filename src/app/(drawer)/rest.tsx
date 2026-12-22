@@ -28,9 +28,11 @@ const checklistItems: ChecklistItem[] = [
     { id: 'VYkeWQ814F8', title: 'Como dormir melhor' },
     { id: 'PyM05_7PNAA', title: 'Saúde com Estilo - Descanso' },
     { id: 'viY7LrTlmSA', title: 'Sono reparador' },
-    { id: '61QQSOqbRwA', title: 'Repouso - Oito Remédios Naturais' },
     { id: '9sKKUKNrWCM', title: 'Com a Palavra, o Doutor - Distúrbios do sono' },
     { id: '9Nijit7fBbw', title: 'Importância do Sono para a Saúde' },
+    { id: 'XsVFdNHORoE', title: 'Tratamento natural para a insónia' },
+    { id: 'cGapSKJ-NNU', title: 'Sono: 11 dicas para dormir melhor' },
+    { id: '__5984B31GM', title: 'Distúrbios do sono - Parte 1' },
   ] },
   // Topic: avoiding screens before sleep.
   { prefix: 'rest_screens', labelKey: 'rest_no_screens', videos: [
@@ -47,6 +49,9 @@ const checklistItems: ChecklistItem[] = [
     { id: 'kyOti5V4UMw', title: 'Ciclo circadiano' },
     { id: 'myRGryxmfgI', title: 'A importância do descanso para a saúde' },
     { id: 'g18x6EutSL0', title: 'Tempo para a saúde' },
+    { id: 'bB27hOaPXRs', title: 'Jantar tarde altera seu metabolismo' },
+    { id: 'h7A2u2rD30I', title: 'Regularidade nas refeições' },
+    { id: 'LBrjzMAtDGU', title: 'Rotina e higiene do sono - Parte 1' },
   ] },
   // Topic: creating a restful sleep environment.
   { prefix: 'rest_env', labelKey: 'rest_environment', videos: [
@@ -56,16 +61,6 @@ const checklistItems: ChecklistItem[] = [
     { id: 'bhrPZhqjP_U', title: 'A ventilação dos ambientes' },
     { id: 'PyM05_7PNAA', title: 'Saúde com Estilo - Descanso' },
   ] },
-  // Topic: a light, early dinner.
-  {
-    prefix: 'rest_dinner',
-    labelKey: 'rest_dinner',
-    videos: [
-      { id: 'bB27hOaPXRs', title: 'Jantar tarde altera seu metabolismo' },
-      { id: 'h7A2u2rD30I', title: 'Regularidade nas refeições' },
-      { id: 'cvvNt97rGEU', title: 'Higiene do sono e hora de dormir' },
-    ],
-  },
 ];
 
 export default function RestScreen() {

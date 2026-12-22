@@ -28,7 +28,10 @@ const checklistItems: ChecklistItem[] = [
     { id: 'E5jBZ3YATDo', title: 'Oração e perseverança' },
     { id: 'N_7fJ5Hiw1Y', title: 'A importância da oração para a saúde mental' },
     { id: '41jkZig7IE8', title: 'O poder da oração' },
-    { id: 'QzKiQ807m_Y', title: 'Confiança em Deus, 8.º dos 8 remédios naturais' },
+    { id: 'N9Nv17RWRXY', title: 'Saúde espiritual: como fortalecer a fé?' },
+    { id: 'vWdTLTK1OUM', title: 'Saúde espiritual: como exercitar a fé' },
+    { id: 'L9M4h9eBPos', title: 'Oração e fé - Parte 2' },
+    { id: '8eovoywRqe0', title: 'Temperança e confiança em Deus - Semana SOW Saúde' },
   ] },
   // Topic: meditation.
   { prefix: 'trust_medit', labelKey: 'trust_meditation', videos: [
@@ -39,7 +42,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'HqlBF5R306o', title: 'Médico de Família: fé, religiosidade e saúde' },
     { id: 'qwfsIBicGDI', title: 'A importância da fé na saúde' },
     { id: 'pwLnP4rRC4E', title: 'Os adventistas e a saúde mental' },
-    { id: 'cAKxRIdPvgY', title: 'Confiança em Deus - Oito Remédios Naturais' },
+    { id: 'R1ZdD99oV_Y', title: 'Saúde espiritual: estudo da Palavra de Deus' },
   ] },
   // Topic: gratitude.
   { prefix: 'trust_gratitude', labelKey: 'trust_gratitude', videos: [
@@ -50,8 +53,8 @@ const checklistItems: ChecklistItem[] = [
     { id: '5N4MZzgcKeg', title: 'Os benefícios de fazer o bem' },
     { id: '_2ON-Winloo', title: 'Felicidade' },
     { id: 'D_mAoydWDFo', title: 'Existe alguém que se preocupa com você' },
-    { id: 'DLhEwSgz8gg', title: 'Os 8 Remédios Naturais - Confiança em Deus' },
     { id: 'YqD1kUkpNGY', title: 'Saúde também é coisa da sua cabeça' },
+    { id: 'MSHMWePGsNk', title: 'A gratidão e a influência do cérebro - Parte 2' },
   ] },
   // Topic: rest.
   { prefix: 'trust_rest', labelKey: 'trust_rest', videos: [
@@ -63,6 +66,11 @@ const checklistItems: ChecklistItem[] = [
     { id: 'bvtEdJ5TpWI', title: 'Estresse, excesso de presente' },
     { id: '1_PWdnWjyJU', title: 'Depressão: excesso de passado' },
     { id: 'eX9opeMJC6k', title: 'Ansiedade' },
+    { id: 'eBxnJjc03nM', title: 'Saúde espiritual: importância do repouso' },
+    { id: 'LY6O_R08Vwg', title: 'Remédios simples: ansiedade' },
+    { id: 'CKs1w4FQZ3A', title: 'O poder transformador do perdão' },
+    { id: 'VVYAW95WrC8', title: 'Culpa, perdão e saúde mental - Parte 3' },
+    { id: 'usV0eRqTB1g', title: 'Perdoar cura - Semana Mente Feliz' },
   ] },
 ];
 

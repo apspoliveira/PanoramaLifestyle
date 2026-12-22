@@ -25,6 +25,7 @@ import { Colors, sectionById } from '@/theme';
 import { parseDecimal, parseInteger } from '@/utils/numbers';
 import { Fonts, Type } from '@/typography';
 import { isOutOfRange } from '@/utils/validation';
+import { readableOnWhite } from '@/utils/colors';
 
 const COLOR = Colors.settings;
 const LANGUAGES: { code: Language; labelKey: 'lang_pt' | 'lang_en' }[] = [
@@ -298,7 +299,7 @@ function TimeEditor({
       ))}
       <Pressable role="button" onPress={add} style={styles.timeAdd}>
         <MaterialIcons name="add" size={16} color={color} />
-        <Text style={[styles.timeAddText, { color: color }]}>{t('settings_notif_add_time')}</Text>
+        <Text style={[styles.timeAddText, { color: readableOnWhite(color) }]}>{t('settings_notif_add_time')}</Text>
       </Pressable>
     </View>
   );

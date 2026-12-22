@@ -13,6 +13,7 @@ import { MealVideoPlayer } from '@/components/media/MealVideoPlayer';
 import { YouTubeEmbed } from '@/components/media/YouTubeEmbed';
 import { Card } from '@/components/ui';
 import { Type } from '@/typography';
+import { readableOnWhite } from '@/utils/colors';
 
 interface Props {
   recipeId?: string;
@@ -85,7 +86,7 @@ export function MealCard({ recipeId, typeLabel, description, color, onOpenRecipe
             { borderColor: color, opacity: pressed ? 0.7 : 1 },
           ]}>
           <MaterialIcons name="restaurant" size={18} color={color} />
-          <Text style={[styles.recipeButtonText, { color: color }]}>{t('nutrition_view_recipe')}</Text>
+          <Text style={[styles.recipeButtonText, { color: readableOnWhite(color) }]}>{t('nutrition_view_recipe')}</Text>
         </Pressable>
       </View>
     </Card>
@@ -102,12 +103,12 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.376)',
+    backgroundColor: 'rgba(0, 0, 0, 0.48)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,
   },
-  type: { ...Type.eyebrow, color: 'rgba(255, 255, 255, 0.8)' },
+  type: { ...Type.eyebrow, color: 'rgba(255, 255, 255, 0.95)' },
   title: { ...Type.lead, color: Colors.white,
     
     textAlign: 'center',

@@ -16,6 +16,7 @@ import { sectionOfHref, useRecents, type RecentItem } from '@/services/recents';
 import { cleanVideoTitle, relativeDay } from '@/utils/titles';
 import { Colors, sectionById, type SectionId } from '@/theme';
 import { Fonts, Type } from '@/typography';
+import { readableOnWhite } from '@/utils/colors';
 
 /**
  * `route` overrides the screen opened when it differs from the pillar id (talks-only screens).
@@ -118,7 +119,7 @@ function TopicCard({ talk, width }: { talk: Talk; width: number | `${number}%` }
                 <View style={[styles.fill, { backgroundColor: color, width: `${(done / total) * 100}%` }]} />
               </View>
               <View style={styles.footerRow}>
-                <Text style={[styles.footerText, complete && { color }]}>{t('habits_count', done, total)}</Text>
+                <Text style={[styles.footerText, complete && { color: readableOnWhite(color) }]}>{t('habits_count', done, total)}</Text>
                 {complete ? (
                   <MaterialIcons name="check-circle" size={18} color={color} />
                 ) : (
@@ -164,7 +165,7 @@ function ContinueCard({ item, dateLabel }: { item: RecentItem; dateLabel: string
           </View>
         </View>
         <View style={styles.continueText}>
-          <Text style={[styles.eyebrow, { color }]}>{item.category}</Text>
+          <Text style={[styles.eyebrow, { color: readableOnWhite(color) }]}>{item.category}</Text>
           <Text style={styles.continueTitle} numberOfLines={2}>{cleanVideoTitle(item.title, true)}</Text>
           <Text style={styles.date}>{dateLabel}</Text>
         </View>
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
   continueCard: { flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
   thumb: { width: 128, alignSelf: 'stretch', minHeight: 92, backgroundColor: Colors.hintCardBg },
   thumbOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.3)', alignItems: 'center', justifyContent: 'center' },
-  play: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  play: { width: 44, height: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   continueText: { flex: 1, paddingHorizontal: 14, paddingVertical: 12 },
   eyebrow: { ...Type.eyebrow },
   continueTitle: { ...Type.bodyStrong, color: '#1C1B1F', marginTop: 2 },

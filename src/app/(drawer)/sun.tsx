@@ -1,18 +1,16 @@
-import { MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, usePathname } from 'expo-router';
-import { Fragment, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { HealthTip } from '@/components/wellness/HealthTip';
 import { CounterCard } from '@/components/pillar';
-import { Card, DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
+import { DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
 import { ChecklistItemCard, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
 import { recordRecent, videoHref } from '@/services/recents';
 import { dailyKey, useStoredNumber } from '@/services/storage';
 import { Colors } from '@/theme';
-import { Type } from '@/typography';
 import { tapFeedback } from '@/utils/haptics';
 import type { StringKey } from '@/i18n/strings';
 
@@ -20,8 +18,6 @@ const COLOR = Colors.sun;
 const GOAL_MINUTES = 20;
 const STEP = 5;
 const MAX_MINUTES = 180;
-/** The first tips of the rotation, listed on the page as well. */
-const TIP_KEYS: StringKey[] = ['hint_sun_1', 'hint_sun_2', 'hint_sun_3', 'hint_sun_4'];
 const HINT_KEYS: StringKey[] = [
   'hint_sun_1',
   'hint_sun_2',
@@ -42,13 +38,18 @@ const BENEFITS_VIDEOS: ChecklistVideo[] = [
   { id: 'pOsVx1PE3f8', title: 'Luz Solar, com Rute Ferreira (Rede NEWSTART)' },
   { id: 'Nc2HRtK5bBs', title: 'Oito Hábitos para uma Vida Melhor: Luz Solar' },
   { id: 'oJPQJcVO-nU', title: 'Vida e Saúde na AMA: Luz Solar' },
+  { id: 'KVkm3LqGQ7Y', title: 'Luz Solar - Treinamento feira de Saúde' },
+  { id: 'uVKlZxwSdZc', title: '8 remédios: Sol e Ar Puro' },
+  { id: 'zYPiSO-MBmE', title: 'O Poder Curativo do Ar e da Luz Solar - Vida Abundante' },
 ];
 const VITAMIN_D_VIDEOS: ChecklistVideo[] = [
   { id: '1QaprloI2So', title: 'Vamos Falar de Saúde? Vitamina D' },
   { id: 'XTvesV0Naf4', title: 'Terapia nutricional com vitamina D' },
-  { id: 'RHveyV_65Kc', title: 'Vitamina D, parte dos 8 remédios naturais' },
   { id: '5cjFRKJixuo', title: 'Vitamina D - Parte 2' },
   { id: 'cMRYRANtQGU', title: 'Vitamina D - Parte 2 (2019)' },
+  { id: 'uEE9Buuzoto', title: 'Hipovitaminose D e luz solar - Parte 2' },
+  { id: '1mMOACgDekk', title: 'Aumente a sua imunidade com a vitamina D' },
+  { id: 'Dg5jO9eWneY', title: 'Vitamina D - Muito importante' },
 ];
 const MOOD_VIDEOS: ChecklistVideo[] = [
   { id: 'EMDlJR--ets', title: 'A luz solar contra a depressão' },
@@ -59,6 +60,8 @@ const CARE_VIDEOS: ChecklistVideo[] = [
   { id: 'xpZbQn59yhQ', title: 'Luz solar - Segredinhos de Saúde' },
   { id: 'TN1N7NTvq-s', title: 'Câncer de pele e pintas' },
   { id: 'ZNpAQ4Wwg7Y', title: 'Vamos Falar de Saúde? Osteoporose' },
+  { id: 'xFB3U1_3Qcs', title: 'Protetor solar - Dra. Cristiane Kafler' },
+  { id: 'V60dZ-O_Tlw', title: 'Osteoporose: como prevenir de forma natural' },
 ];
 
 export default function SunScreen() {
@@ -126,21 +129,6 @@ export default function SunScreen() {
           ))}
         </View>
 
-        <SectionTitle>{t('sun_tips_label')}</SectionTitle>
-        <Card padding={0} style={styles.tips}>
-          {TIP_KEYS.map((key, index) => (
-            <Fragment key={key}>
-              {index > 0 && <View style={styles.divider} />}
-              <View style={styles.tip}>
-                <View style={[styles.tipTile, { backgroundColor: `${COLOR}26` }]}>
-                  <MaterialIcons name="wb-sunny" size={22} color={COLOR} />
-                </View>
-                <Text style={styles.tipText}>{t(key)}</Text>
-              </View>
-            </Fragment>
-          ))}
-        </Card>
-
         <HealthTip section="sun" hintKeys={HINT_KEYS} variant="translucent" color={COLOR} />
       </View>
     </ScreenScroll>
@@ -151,9 +139,4 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
   cellFull: { width: '100%' },
   cellWide: { width: '48.5%' },
-  tips: { marginBottom: 24 },
-  divider: { height: 1, backgroundColor: 'rgba(0, 0, 0, 0.06)' },
-  tip: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
-  tipTile: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  tipText: { ...Type.body, color: '#1C1B1F', flex: 1 },
 });

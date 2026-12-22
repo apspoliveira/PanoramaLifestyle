@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { Fonts, Type } from '@/typography';
+import { readableOnWhite } from '@/utils/colors';
 
 type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
 
@@ -29,11 +30,11 @@ export function CounterCard({ color, icon, title, value, goal, unit, onMinus, on
     <Card padding={20} style={styles.card}>
       <View style={styles.top}>
         <View style={[styles.tile, { backgroundColor: `${color}26` }]}>
-          <MaterialIcons name={icon} size={28} color={color} />
+          <MaterialIcons name={icon} size={28} color={readableOnWhite(color, 3)} />
         </View>
         <View style={styles.text}>
           <Text style={styles.eyebrow} numberOfLines={2}>{title}</Text>
-          <View style={styles.valueRow}>
+          <View style={styles.valueRow} aria-live="polite" aria-label={`${value} / ${goal} ${unit}`}>
             <Text style={styles.value}>{value}</Text>
             <Text style={styles.goal}>{`/ ${goal} ${unit}`}</Text>
           </View>
@@ -46,6 +47,8 @@ export function CounterCard({ color, icon, title, value, goal, unit, onMinus, on
       <View style={styles.progressRow}>
         <View
           role="progressbar"
+          aria-label={title}
+          aria-valuetext={`${value} / ${goal} ${unit}`}
           aria-valuenow={Math.min(value, goal)}
           aria-valuemin={0}
           aria-valuemax={goal}
@@ -54,8 +57,8 @@ export function CounterCard({ color, icon, title, value, goal, unit, onMinus, on
         </View>
         {reached && (
           <View style={styles.reached}>
-            <MaterialIcons name="check-circle" size={16} color={color} />
-            <Text style={[styles.reachedText, { color }]}>{t('tracker_goal_reached_short')}</Text>
+            <MaterialIcons name="check-circle" size={16} color={readableOnWhite(color, 3)} />
+            <Text style={[styles.reachedText, { color: readableOnWhite(color) }]}>{t('tracker_goal_reached_short')}</Text>
           </View>
         )}
       </View>
@@ -73,7 +76,7 @@ function StepButton({ icon, label, color, disabled = false, onPress }: { icon: '
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => [styles.step, disabled && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}>
-      <MaterialIcons name={icon} size={24} color={color} />
+      <MaterialIcons name={icon} size={24} color={readableOnWhite(color, 3)} />
     </Pressable>
   );
 }
@@ -88,7 +91,7 @@ const styles = StyleSheet.create({
   value: { fontFamily: Fonts.heading, fontSize: 36, lineHeight: 42, color: '#1C1B1F', fontVariant: ['tabular-nums'] },
   goal: { ...Type.caption, color: '#49454F' },
   stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, padding: 4, gap: 2 },
-  step: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  step: { width: 44, height: 44, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
   track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(0, 0, 0, 0.08)', overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },

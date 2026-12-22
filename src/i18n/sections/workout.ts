@@ -1,6 +1,7 @@
 export const pt = {
   "workout_cardio_exercise": "CAMINHAR OU MEXER-SE",
   "workout_flexibility_stretching": "ALONGAR O CORPO",
+  "workout_light_activity": "EXERCÍCIO LEVE NO DIA A DIA",
   "workout_hint_1": "O exercício fortalece o coração e melhora a circulação.",
   "workout_hint_2": "Tente 30 minutos de atividade na maioria dos dias.",
   "workout_hint_3": "O treino de força mantém os ossos e músculos saudáveis.",
@@ -15,6 +16,7 @@ export const pt = {
 export const en = {
   "workout_cardio_exercise": "WALK OR MOVE",
   "workout_flexibility_stretching": "STRETCH",
+  "workout_light_activity": "LIGHT EVERYDAY ACTIVITY",
   "workout_hint_1": "Exercise strengthens the heart and improves circulation.",
   "workout_hint_2": "Try 30 minutes of activity on most days.",
   "workout_hint_3": "Strength training keeps bones and muscles healthy.",

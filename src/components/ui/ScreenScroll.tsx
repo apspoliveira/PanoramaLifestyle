@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
+import { createContext, useContext } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+
+/** The page background, so titles placed straight on it can pick a readable text colour. */
+export const ScreenBackground = createContext<string | undefined>(undefined);
+export const useScreenBackground = () => useContext(ScreenBackground);
 
 export function ScreenScroll({
   background,
@@ -15,7 +20,9 @@ export function ScreenScroll({
       style={{ flex: 1, backgroundColor: background }}
       keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       contentContainerStyle={styles.content}>
-      <View style={styles.inner}>{children}</View>
+      <ScreenBackground.Provider value={background}>
+        <View style={styles.inner}>{children}</View>
+      </ScreenBackground.Provider>
     </ScrollView>
   );
 }

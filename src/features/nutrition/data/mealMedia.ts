@@ -8,10 +8,7 @@ import { mealVideoFiles } from './mealVideoFiles.generated';
 export { mealImages };
 
 /** YouTube videos, used when a recipe has no local video. */
-export const mealVideos: Record<string, string> = {
-  "PT_AVEIA_MIRTILOS": "41Xy3SihQfs",
-  "PT_PANQUECAS_INTEGRAIS": "FcvDYecIcAs"
-};
+export const mealVideos: Record<string, string> = {};
 
 /** Photo of the recipe, or of the similar recipe it borrows from. */
 export function mealImageFor(id: string | undefined): number | undefined {

@@ -37,22 +37,29 @@ const IMPORTANCE_VIDEOS: ChecklistVideo[] = [
   { id: 'I6MNdNoyTFs', title: 'Água - Oito remédios naturais' },
   { id: 'zy4K1J8hLtY', title: 'Oito Remédios Naturais - Água' },
   { id: '-dgS5pxgXO0', title: 'Viver Bem: a importância da água para a saúde' },
+  { id: 'dMBJwd7pthk', title: 'Água - Treinamento feira de Saúde' },
+  { id: '-jyD1wLrkOY', title: 'O poder da água - Parte 1' },
+  { id: '2_6V4mYODqw', title: 'O poder da água - Parte 2' },
 ];
 const AMOUNT_VIDEOS: ChecklistVideo[] = [
   { id: 'B3JdDoOC57o', title: 'Água na medida certa' },
-  { id: '2hdBC7PN7_Q', title: 'Beber água: qual é a quantidade ideal' },
   { id: '7e78uUYPo7o', title: '8 Remédios Naturais - Ingestão regular de água' },
   { id: 'K-lI_Sdt3IE', title: 'Viva com Esperança: Água' },
+  { id: 'zI4-LzLlOjY', title: 'Como beber mais água' },
 ];
 const BODY_VIDEOS: ChecklistVideo[] = [
   { id: 'E2TezL2_920', title: 'Água, com a Dra. Luisa Castelo (Rede NEWSTART)' },
   { id: 'Cfmmrj_4XIs', title: 'Sem água seu corpo não funciona' },
   { id: 'bFqApcpZD8M', title: 'Água - Segredinhos de Saúde' },
   { id: '2A3eYZIJyJI', title: 'Beber água faz bem' },
+  { id: 'S1-vxv0r9gQ', title: 'Beber água ajuda a imunidade?' },
+  { id: 'itOcvUfZefY', title: 'Hábitos de vida e a função renal' },
 ];
 const SHOWER_VIDEOS: ChecklistVideo[] = [
   { id: '4Rob1SldUNI', title: 'Hidroterapia e tratamentos naturais' },
+  { id: 'IRR8N0XjJ_s', title: 'Hidroterapia para a sinusite' },
   { id: 'HfBWUzP2tYU', title: 'What the Bible and Science Say About the Power of Pure Water' },
+  { id: 'TPuwrKErDf8', title: 'Benefícios da hidroterapia' },
 ];
 
 export default function WaterScreen() {
