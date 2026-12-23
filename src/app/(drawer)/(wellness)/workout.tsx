@@ -1,5 +1,5 @@
 import { ChecklistScreen, type ChecklistItem } from '@/components/wellness/ChecklistScreen';
-import { cardioVideos, flexibilityVideos, infoVideos, lightVideos, shortVideos, strengthVideos } from '@/data/workoutVideos';
+import { cardioVideos, flexibilityVideos, lightVideos, shortVideos, strengthVideos } from '@/data/workoutVideos';
 import { VideoRow } from '@/components/wellness/VideoRow';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
@@ -47,15 +47,6 @@ const checklistItems: ChecklistItem[] = [
     icon: 'chair',
     labelKey: 'workout_light_activity',
     videos: lightVideos,
-  },
-  {
-    prefix: 'workout_info',
-    // Talks about exercise: watching one isn't exercising, so it is not a habit.
-    extra: true,
-    tabKey: 'workout_tab_info',
-    icon: 'info-outline',
-    labelKey: 'workout_learn_more',
-    videos: infoVideos,
   },
 ];
 

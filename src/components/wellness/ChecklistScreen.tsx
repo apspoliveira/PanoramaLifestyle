@@ -26,8 +26,6 @@ export interface ChecklistItem {
   /** Preference prefix; stored as `<prefix>_<dd-MM-yyyy>`. */
   prefix: string;
   labelKey: StringKey;
-  /** A tab to browse only: it is not a daily habit, so it is never ticked or counted. */
-  extra?: boolean;
   /** Shown with the most specific videos first. */
   videos: ChecklistVideo[];
 }
@@ -86,14 +84,14 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = 
     const [done, setDone] = states[index];
     return { done, setDone };
   });
-  const total = items.filter((item) => !item.extra).length;
-  const count = ticks.filter((tick, index) => tick.done && !items[index].extra).length;
+  const total = ticks.length;
+  const count = ticks.filter((tick) => tick.done).length;
   const ink = readableOnWhite(color);
   const currentTick = ticks[items.indexOf(current)];
 
   // A habit is ticked by watching one of its videos, never by hand.
   const completeCurrent = () => {
-    if (current.extra || currentTick.done) return;
+    if (currentTick.done) return;
     successFeedback();
     currentTick.setDone(true);
   };
@@ -134,25 +132,24 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = 
                   const selected = item.prefix === current.prefix;
                   const tick = ticks[index];
                   // Grey until a video of this item has been watched today.
-                  const pending = !item.extra && !tick.done;
-                  const tint = item.extra ? '#49454F' : pending ? GREY : color;
+                  const pending = !tick.done;
                   return (
                     <Pressable
                       key={item.prefix}
                       role="tab"
                       aria-selected={selected}
-                      aria-label={tick.done && !item.extra ? `${t(item.tabKey)}. ${t('habit_done')}` : t(item.tabKey)}
+                      aria-label={tick.done ? `${t(item.tabKey)}. ${t('habit_done')}` : t(item.tabKey)}
                       onPress={() => {
                         setTab(item.prefix);
                         setSavedTab(item.prefix);
                       }}
                       style={({ pressed }) => [
                         styles.tab,
-                        selected && { backgroundColor: pending || item.extra ? '#F1F0F2' : `${color}1F`, borderColor: tint },
+                        selected && { backgroundColor: pending ? '#F1F0F2' : `${color}1F`, borderColor: pending ? GREY : color },
                         pressed && { opacity: 0.7 },
                       ]}>
-                      <MaterialIcons name={item.icon} size={24} color={tint} />
-                      <Text style={[styles.tabText, { color: item.extra ? tint : pending ? GREY : ink }]}>{t(item.tabKey)}</Text>
+                      <MaterialIcons name={item.icon} size={24} color={pending ? GREY : color} />
+                      <Text style={[styles.tabText, selected && { color: ink }, !pending && { color: ink }, pending && { color: GREY }]}>{t(item.tabKey)}</Text>
                     </Pressable>
                   );
                 })}
