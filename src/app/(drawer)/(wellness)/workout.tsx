@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { Card, DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
 import type { ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import { HealthTip } from '@/components/wellness/HealthTip';
 import { VideoRow } from '@/components/wellness/VideoRow';
+import { DAILY_WORKOUTS } from '@/data/workoutDaily';
 import { WORKOUT_HINTS, WORKOUT_ITEMS } from '@/data/workoutItems';
 import { shortVideos } from '@/data/workoutVideos';
 import { useDateParam } from '@/hooks/useDateParam';
@@ -29,8 +30,7 @@ const COLOR = Colors.workout;
 function videoOfDay(videos: ChecklistVideo[], date: string): ChecklistVideo {
   const day = parseDate(date);
   const number = Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000);
-  // Stepping by more than one keeps consecutive days away from consecutive episodes of a series.
-  return videos[(number * 13) % videos.length];
+  return videos[number % videos.length];
 }
 
 /** The exercise page: today's workout, one video of each kind, then the short videos. */
@@ -52,12 +52,14 @@ export default function WorkoutScreen() {
       <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <DayBar date={date} color={COLOR} calendarSection="workout" />
 
-        <SectionTitle>{t('workout_today_title')}</SectionTitle>
+        <SectionTitle>
+          {`${t('workout_today_title')} · ${t('habits_count', states.filter(([done]) => done).length, states.length)}`}
+        </SectionTitle>
         <View style={styles.plan}>
           {WORKOUT_ITEMS.map((item, index) => {
             const [done, setDone] = states[index];
             // "Continue watching" may point to a video that isn't today's: show it in its own kind.
-            const video = item.videos.find((v) => v.id === wantedVideo) ?? videoOfDay(item.videos, date);
+            const video = item.videos.find((v) => v.id === wantedVideo) ?? videoOfDay(DAILY_WORKOUTS[item.prefix].flatMap((id) => item.videos.filter((v) => v.id === id)), date);
             const title = cleanVideoTitle(video.title ?? '');
             return (
               <Card key={item.prefix} style={[styles.card, wide ? styles.cardWide : styles.cardFull]}>
@@ -93,21 +95,11 @@ export default function WorkoutScreen() {
                 <Text style={styles.title} numberOfLines={2}>
                   {title}
                 </Text>
+                {!!video.minutes && <Text style={styles.minutes}>{video.minutes} min</Text>}
               </Card>
             );
           })}
         </View>
-
-        <Card padding={0} style={styles.all}>
-          <Pressable role="link" onPress={() => router.navigate('/talks-workout')} style={({ pressed }) => [styles.allRow, pressed && { opacity: 0.7 }]}>
-            <MaterialIcons name="video-library" size={24} color="#49454F" />
-            <View style={styles.allText}>
-              <Text style={styles.allTitle}>{t('workout_all_title')}</Text>
-              <Text style={styles.allHint}>{t('workout_all_hint')}</Text>
-            </View>
-            <MaterialIcons name="chevron-right" size={24} color="#79747E" />
-          </Pressable>
-        </Card>
 
         <VideoRow
           title={t('shorts_title')}
@@ -133,9 +125,5 @@ const styles = StyleSheet.create({
   kind: { ...Type.bodyStrong, flex: 1, textTransform: 'uppercase' },
   thumb: { width: '100%', aspectRatio: 16 / 9, borderRadius: 16, overflow: 'hidden', backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   title: { ...Type.label, color: '#1C1B1F' },
-  all: { marginBottom: 16 },
-  allRow: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 },
-  allText: { flex: 1 },
-  allTitle: { ...Type.bodyStrong, color: '#1C1B1F' },
-  allHint: { ...Type.caption, color: '#49454F' },
+  minutes: { ...Type.caption, color: '#49454F', marginTop: -4 },
 });

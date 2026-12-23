@@ -1,10 +1,6 @@
-import { StyleSheet, Text } from 'react-native';
-
 import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import { moreFruitVegetableVideos, moreLegumeVideos, moreLimitProcessedVideos, moreWholeGrainVideos } from '@/data/nutritionVideos';
-import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
-import { Type } from '@/typography';
 
 const hintKeys: StringKey[] = [
   'hint_nutr_1',
@@ -152,18 +148,12 @@ const checklistItems: ChecklistItem[] = [
 
 /** Nutrition pillar opened from the talks hub; same checklist layout as Exercise, Air, Rest and Trust. */
 export default function TalksNutritionScreen() {
-  const { t } = useI18n();
   return (
     <ChecklistScreen
       section="nutrition"
       hintKeys={hintKeys}
       hintVariant="light"
       items={checklistItems}
-      footer={<Text style={styles.source}>{t('nutrition_source')}</Text>}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  source: { ...Type.caption, color: '#FFFFFF', opacity: 0.9, marginBottom: 16 },
-});

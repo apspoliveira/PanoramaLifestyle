@@ -31,7 +31,6 @@ export const pt = {
   "nutrition_check_fruit_veg": "COMER FRUTA E VEGETAIS TODOS OS DIAS",
   "nutrition_check_limit_processed": "MENOS SAL, AÇÚCAR E PROCESSADOS",
   "nutrition_check_legumes": "LEGUMINOSAS E FRUTOS SECOS",
-  "nutrition_source": "Base: orientações de alimentação da Associação Geral Adventista (Health Ministries) e o Estudo de Saúde Adventista de Loma Linda.",
   "nutrition_check_whole_grains": "CEREAIS INTEGRAIS EM VEZ DE REFINADOS",
   "nutrition_video_soon_format": "Vídeo brevemente disponível para: %1$s",
   "nutrition_view_recipe": "VER RECEITA"
@@ -70,7 +69,6 @@ export const en = {
   "nutrition_check_fruit_veg": "EAT FRUIT AND VEGETABLES EVERY DAY",
   "nutrition_check_limit_processed": "LESS SALT, SUGAR AND PROCESSED FOOD",
   "nutrition_check_legumes": "LEGUMES, NUTS AND SEEDS",
-  "nutrition_source": "Based on the General Conference Health Ministries food guidance and the Loma Linda Adventist Health Study.",
   "nutrition_check_whole_grains": "WHOLE GRAINS INSTEAD OF REFINED",
   "nutrition_video_soon_format": "Video available soon for: %1$s",
   "nutrition_view_recipe": "VIEW RECIPE"

@@ -28,7 +28,7 @@ export const WORKOUT_ITEMS: ChecklistItem[] = [
   {
     prefix: 'workout_cardio',
     tabKey: 'workout_tab_cardio',
-    icon: 'directions-walk',
+    icon: 'directions-run',
     labelKey: 'workout_cardio_exercise',
     videos: cardioVideos,
   },
