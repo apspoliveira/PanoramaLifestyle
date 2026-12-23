@@ -16,7 +16,7 @@ const hintKeys: StringKey[] = [
 
 const checklistItems: ChecklistItem[] = [
   // Topic: getting enough hours of sleep.
-  { prefix: 'rest_hours', labelKey: 'rest_hours', videos: [
+  { prefix: 'rest_hours', tabKey: 'rest_tab_hours', icon: 'bedtime', labelKey: 'rest_hours', videos: [
     { id: 'uUMB4wVf6m4', title: 'Oito Hábitos para uma Vida Melhor: Repouso' },
     { id: 'pAo0BmZN2cQ', title: 'Os Oito Remédios Naturais - Repouso' },
     { id: 'HbyHSVvhctE', title: 'Descanso - Segredinhos de Saúde' },
@@ -35,7 +35,7 @@ const checklistItems: ChecklistItem[] = [
     { id: '__5984B31GM', title: 'Distúrbios do sono - Parte 1' },
   ] },
   // Topic: avoiding screens before sleep.
-  { prefix: 'rest_screens', labelKey: 'rest_no_screens', videos: [
+  { prefix: 'rest_screens', tabKey: 'rest_tab_screens', icon: 'mobile-off', labelKey: 'rest_no_screens', videos: [
     { id: 'KvAkBXOd0Lc', title: 'Uso excessivo de telas pelas crianças e jovens' },
     { id: 'MBz1S_q3xnU', title: 'Crianças na era digital' },
     { id: 'UtuOsHJqoSo', title: 'Viciados em informação' },
@@ -43,7 +43,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'fYzsfHXte6w', title: 'Como melhorar a qualidade do sono' },
   ] },
   // Topic: keeping a regular sleep schedule.
-  { prefix: 'rest_sched', labelKey: 'rest_regular_schedule', videos: [
+  { prefix: 'rest_sched', tabKey: 'rest_tab_sched', icon: 'schedule', labelKey: 'rest_regular_schedule', videos: [
     { id: 'fYzsfHXte6w', title: 'Como melhorar a qualidade do sono' },
     { id: 'cvvNt97rGEU', title: 'Higiene do sono e hora de dormir' },
     { id: 'kyOti5V4UMw', title: 'Ciclo circadiano' },
@@ -54,7 +54,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'LBrjzMAtDGU', title: 'Rotina e higiene do sono - Parte 1' },
   ] },
   // Topic: creating a restful sleep environment.
-  { prefix: 'rest_env', labelKey: 'rest_environment', videos: [
+  { prefix: 'rest_env', tabKey: 'rest_tab_env', icon: 'hotel', labelKey: 'rest_environment', videos: [
     { id: 'viY7LrTlmSA', title: 'Sono reparador' },
     { id: 'WU6eSvsSD0g', title: 'Orientações naturais para o sono' },
     { id: '9Of9Jhx1hh0', title: 'Como dormir melhor - Parte 2' },

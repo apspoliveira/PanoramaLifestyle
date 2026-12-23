@@ -1,14 +1,8 @@
-import { useLocalSearchParams, usePathname } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-
-import { HealthTip } from '@/components/wellness/HealthTip';
 import { CounterCard } from '@/components/pillar';
-import { ScreenScroll, SectionTitle, DayBar } from '@/components/ui';
-import { ChecklistItemCard, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
+import { SectionTitle } from '@/components/ui';
+import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
-import { recordRecent, videoHref } from '@/services/recents';
 import { dailyKey, useStoredNumber } from '@/services/storage';
 import { Colors } from '@/theme';
 import { tapFeedback } from '@/utils/haptics';
@@ -28,8 +22,7 @@ const HINT_KEYS: StringKey[] = [
   'hint_water_9',
   'hint_water_10',
 ];
-// Four video cards, each with its own list; "Outro vídeo" switches within the list. The last one carries the
-// daily contrast-shower tick (same storage key as before).
+// One list per tab. Only the last one has a daily tick (contrast shower, same storage key as before).
 const IMPORTANCE_VIDEOS: ChecklistVideo[] = [
   { id: 'zU2k4WJZBQ8', title: 'Saúde com Estilo - Água' },
   { id: 'AlO1Sj1j9bw', title: 'Água é vida' },
@@ -58,33 +51,20 @@ const BODY_VIDEOS: ChecklistVideo[] = [
 const SHOWER_VIDEOS: ChecklistVideo[] = [
   { id: '4Rob1SldUNI', title: 'Hidroterapia e tratamentos naturais' },
   { id: 'IRR8N0XjJ_s', title: 'Hidroterapia para a sinusite' },
-  { id: 'HfBWUzP2tYU', title: 'What the Bible and Science Say About the Power of Pure Water' },
   { id: 'TPuwrKErDf8', title: 'Benefícios da hidroterapia' },
+];
+
+const VIDEO_ITEMS: ChecklistItem[] = [
+  { prefix: 'water_video_importance', tabKey: 'water_tab_importance', icon: 'water-drop', labelKey: 'water_importance_label', videos: IMPORTANCE_VIDEOS, noTick: true },
+  { prefix: 'water_video_amount', tabKey: 'water_tab_amount', icon: 'local-drink', labelKey: 'water_amount_label', videos: AMOUNT_VIDEOS, noTick: true },
+  { prefix: 'water_video_body', tabKey: 'water_tab_body', icon: 'accessibility-new', labelKey: 'water_body_label', videos: BODY_VIDEOS, noTick: true },
+  { prefix: 'water_hydro', tabKey: 'water_tab_shower', icon: 'shower', labelKey: 'water_hydro', videos: SHOWER_VIDEOS },
 ];
 
 export default function WaterScreen() {
   const { t } = useI18n();
   const date = useDateParam();
   const [glasses, setGlasses] = useStoredNumber(dailyKey('water_glasses', date));
-  const [width, setWidth] = useState(0);
-  const wide = width >= 560;
-  const pathname = usePathname();
-  const { video: wanted } = useLocalSearchParams<{ video?: string }>();
-  const remember = (title: string) => (videoId: string, videoTitle?: string) =>
-    recordRecent({
-      id: videoId,
-      kind: 'talk',
-      title: videoTitle ?? title,
-      category: t('nav_water'),
-      href: videoHref(pathname, videoId),
-      categoryHref: pathname,
-    });
-  const slots = [
-    { key: 'importance', label: t('water_importance_label'), videos: IMPORTANCE_VIDEOS },
-    { key: 'amount', label: t('water_amount_label'), videos: AMOUNT_VIDEOS },
-    { key: 'body', label: t('water_body_label'), videos: BODY_VIDEOS },
-    { key: 'shower', label: t('water_hydro'), videos: SHOWER_VIDEOS, tick: dailyKey('water_hydro', date) },
-  ];
 
   const change = (delta: number) => {
     const next = glasses + delta;
@@ -94,45 +74,27 @@ export default function WaterScreen() {
   };
 
   return (
-    <ScreenScroll background={COLOR}>
-      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        <DayBar date={date} color={COLOR} calendarSection="water" />
-        <SectionTitle>{t('water_daily_label')}</SectionTitle>
-        <CounterCard
-          color={COLOR}
-          icon="water-drop"
-          title={t('water_drink')}
-          value={glasses}
-          goal={GOAL_GLASSES}
-          unit={t('water_unit')}
-          onMinus={() => change(-1)}
-          onPlus={() => change(1)}
-        />
-        <SectionTitle>{t('videos_title')}</SectionTitle>
-        <View style={styles.grid}>
-          {slots.map((slot) => (
-            <View key={`${slot.key}:${wanted ?? ''}`} style={wide ? styles.cellWide : styles.cellFull}>
-              <ChecklistItemCard
-                storageKey={slot.tick ?? `water_video_${slot.key}`}
-                label={slot.label}
-                videos={slot.videos}
-                wantedVideo={wanted}
-                color={COLOR}
-                dark={false}
-                showCheckbox={!!slot.tick}
-                onPlay={remember(slot.label)}
-              />
-            </View>
-          ))}
-        </View>
-        <HealthTip section="water" hintKeys={HINT_KEYS} variant="light" color={COLOR} />
-      </View>
-    </ScreenScroll>
+    <ChecklistScreen
+      section="water"
+      hintKeys={HINT_KEYS}
+      hintVariant="light"
+      sectionTitleKey="videos_title"
+      items={VIDEO_ITEMS}
+      header={
+        <>
+          <SectionTitle>{t('water_daily_label')}</SectionTitle>
+          <CounterCard
+            color={COLOR}
+            icon="water-drop"
+            title={t('water_drink')}
+            value={glasses}
+            goal={GOAL_GLASSES}
+            unit={t('water_unit')}
+            onMinus={() => change(-1)}
+            onPlus={() => change(1)}
+          />
+        </>
+      }
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
-  cellFull: { width: '100%' },
-  cellWide: { width: '48.5%' },
-});

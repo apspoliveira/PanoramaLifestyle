@@ -15,16 +15,12 @@ export function LazyYouTube({
   videoId,
   title,
   onPlay,
-  autoPlay = false,
-  onWatched,
 }: {
   videoId: string;
   title?: string;
   onPlay?: () => void;
-  autoPlay?: boolean;
-  onWatched?: () => void;
 }) {
-  const [playing, setPlaying] = useState(autoPlay);
+  const [playing, setPlaying] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
   const thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
   const { t } = useI18n();
@@ -48,7 +44,7 @@ export function LazyYouTube({
   if (playing) {
     return (
       <View>
-        <YouTubeEmbed videoId={videoId} autoplay onWatched={onWatched} />
+        <YouTubeEmbed videoId={videoId} autoplay />
         {openLink}
       </View>
     );

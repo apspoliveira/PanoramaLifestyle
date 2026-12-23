@@ -1,30 +1,33 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, usePathname } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
+import { useTickAnimation } from '@/components/ui/useTickAnimation';
 import { useDateParam } from '@/hooks/useDateParam';
-import { useWatched } from '@/hooks/useWatched';
+import { useHabitStates } from '@/hooks/useHabits';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { recordRecent, videoHref, type RecentKind } from '@/services/recents';
-import { dailyKey, useStoredBool } from '@/services/storage';
-import { cleanVideoTitle } from '@/utils/titles';
-import { Type } from '@/typography';
 import { Colors, sectionById, type SectionId } from '@/theme';
+import { Type } from '@/typography';
+import { onColor, readableOnWhite } from '@/utils/colors';
+import { successFeedback, tapFeedback } from '@/utils/haptics';
 import { HealthTip, type HintVariant } from './HealthTip';
-import { VideoCard } from '@/components/pillar';
-import { Card, Checkbox, DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
-import { HabitSummary } from './HabitSummary';
-import { VideoList } from './VideoList';
-import { readableOnWhite } from '@/utils/colors';
+import { VideoRow } from './VideoRow';
 
 export interface ChecklistItem {
+  /** Short name and icon for the category tab. */
+  tabKey: StringKey;
+  icon: ComponentProps<typeof MaterialIcons>['name'];
   /** Preference prefix; stored as `<prefix>_<dd-MM-yyyy>`. */
   prefix: string;
   labelKey: StringKey;
-  /** The most specific video is shown first; "Outro vídeo" goes through the rest in order. */
-  videos: (string | ChecklistVideo)[];
+  /** Shown with the most specific videos first. */
+  videos: ChecklistVideo[];
+  /** No daily tick for this item. */
+  noTick?: boolean;
 }
 
 export interface ChecklistVideo {
@@ -32,6 +35,8 @@ export interface ChecklistVideo {
   /** YouTube oEmbed title; also used for the player accessibility label. */
   title?: string;
   minutes?: number;
+  /** A 16:9 clip in the short-videos row; the others there are vertical. */
+  wide?: boolean;
 }
 
 // Series and overview videos ("8 remédios naturais", "Segredinhos de Saúde"...) cover the whole pillar, not one habit.
@@ -43,22 +48,6 @@ export function orderBySpecificity(videos: ChecklistItem['videos']): ChecklistIt
   return [...videos.filter((v) => !isGeneric(v)), ...videos.filter(isGeneric)];
 }
 
-function videoKey(v: ChecklistItem['videos'][number] | undefined) {
-  return typeof v === 'string' ? v : v?.id;
-}
-
-/** "Outro vídeo" walks down the ordered list and wraps around. */
-function pickNext(videos: ChecklistItem['videos'], current: ChecklistItem['videos'][number] | undefined) {
-  const index = videos.findIndex((v) => videoKey(v) === videoKey(current));
-  return videos[(index + 1) % videos.length] ?? current;
-}
-
-function pickFirstVideo(videos: ChecklistItem['videos'], wanted?: string): string | ChecklistVideo | undefined {
-  if (videos.length === 0) return undefined;
-  const requested = wanted ? videos.find((v) => videoKey(v) === wanted) : undefined;
-  return requested ?? videos[0];
-}
-
 interface Props {
   section: SectionId;
   hintKeys: StringKey[];
@@ -68,30 +57,14 @@ interface Props {
   /** Workout/Temperance use the dark navy "pro max" look. */
   dark?: boolean;
   header?: ReactNode;
-  /** Show the habits summary card above the videos (the exercise screen has its own summary). */
-  habitSummary?: boolean;
+  /** Daily ticks on the tabs. Off where the screen has its own log (exercise, sunlight). */
+  habits?: boolean;
   /** Shown after the last item. */
   footer?: ReactNode;
-  /** Adds the "see all videos" list under each player. */
-  browse?: boolean;
-  /** Off on screens without daily tick boxes. */
-  tickable?: boolean;
 }
 
-/** Shared layout of the Workout, Temperance, Air, Rest and Trust fragments. */
-export function ChecklistScreen({
-  section,
-  hintKeys,
-  hintVariant,
-  sectionTitleKey,
-  items,
-  dark = false,
-  header,
-  habitSummary = true,
-  footer,
-  browse = false,
-  tickable = true,
-}: Props) {
+/** Shared layout of the topic screens: one card with a tab per item and that item's videos side by side. */
+export function ChecklistScreen({ section, hintKeys, hintVariant, sectionTitleKey, items, dark = false, header, habits = true, footer }: Props) {
   const { t } = useI18n();
   const date = useDateParam();
   const color = sectionById(section).color;
@@ -100,51 +73,88 @@ export function ChecklistScreen({
   // Exercise videos watched on the Exercício tab are "exercises"; every other video is a talk.
   const kind: RecentKind = section === 'workout' && !pathname.startsWith('/talks') ? 'workout' : 'talk';
   const category = t(sectionById(section).labelKey);
-
-  const [width, setWidth] = useState(0);
-  const wide = width >= 560;
   // The calendar returns to `/<section>`, which does not exist for the talks-only screens.
   const calendarSection = pathname.startsWith('/talks') ? undefined : section;
 
+  // "Continue watching" opens the tab that holds the video.
+  const [tab, setTab] = useState(() => items.find((item) => item.videos.some((v) => v.id === wantedVideo))?.prefix);
+  const current = items.find((item) => item.prefix === tab) ?? items[0];
+
+  const states = useHabitStates(items, date);
+  const ticks = items.map((item, index) => {
+    const [done, setDone] = states[index];
+    return habits && !item.noTick ? { done, setDone } : undefined;
+  });
+  const total = ticks.filter(Boolean).length;
+  const count = ticks.filter((tick) => tick?.done).length;
+  // A single tick does not need a count or a progress bar.
+  const progress = total > 1;
+  const currentTick = ticks[items.indexOf(current)];
+  const ink = readableOnWhite(color);
+
+  const remember = (videoId: string, videoTitle?: string) =>
+    recordRecent({
+      id: videoId,
+      kind,
+      title: videoTitle ?? t(current.labelKey),
+      category,
+      href: videoHref(pathname, videoId),
+      categoryHref: pathname,
+    });
+
   return (
     <ScreenScroll background={dark ? Colors.darkNavyBg : color}>
-      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View>
         <DayBar date={date} color={color} calendarSection={calendarSection} />
         {header}
-        {habitSummary && (
-          <HabitSummary
-            date={date}
-            color={color}
-            habits={items.map((item) => ({ prefix: item.prefix, label: t(item.labelKey) }))}
-          />
+        <SectionTitle color={dark ? Colors.textMiddle : undefined}>
+          {progress ? `${t('habits_title')} · ${t('habits_count', count, total)}` : t(habits ? 'videos_title' : sectionTitleKey)}
+        </SectionTitle>
+        <VideoRow
+          key={`${current.prefix}:${wantedVideo ?? ''}`}
+          title={t(current.labelKey)}
+          videos={orderBySpecificity(current.videos)}
+          color={color}
+          wantedId={wantedVideo}
+          onPlay={(video) => remember(video.id, video.title)}
+          action={currentTick && <DoneButton checked={currentTick.done} onToggle={currentTick.setDone} color={color} label={t(current.labelKey)} />}
+          tabs={
+            <>
+              {progress && (
+                <View style={styles.track}>
+                  <View style={[styles.fill, { backgroundColor: color, width: `${(count / total) * 100}%` }]} />
+                </View>
+              )}
+              <View role="tablist" style={styles.tabs}>
+                {items.map((item, index) => {
+                  const selected = item.prefix === current.prefix;
+                  const done = !!ticks[index]?.done;
+                  return (
+                    <Pressable
+                      key={item.prefix}
+                      role="tab"
+                      aria-selected={selected}
+                      aria-label={done ? `${t(item.tabKey)}. ${t('habit_done')}` : t(item.tabKey)}
+                      onPress={() => setTab(item.prefix)}
+                      style={({ pressed }) => [styles.tab, selected && { backgroundColor: `${color}1F`, borderColor: color }, pressed && { opacity: 0.7 }]}>
+                      <View>
+                        <MaterialIcons name={item.icon} size={24} color={color} />
+                        {done && <MaterialIcons name="check-circle" size={16} color={ink} style={styles.badge} />}
+                      </View>
+                      <Text style={[styles.tabText, selected && { color: ink }]}>{t(item.tabKey)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          }
+        />
+        {progress && count === total && (
+          <View style={styles.allDone} role="status" aria-live="polite">
+            <MaterialIcons name="celebration" size={22} color={onColor(dark ? Colors.darkNavyBg : color)} />
+            <Text style={[styles.allDoneText, { color: onColor(dark ? Colors.darkNavyBg : color) }]}>{t('habits_all_done')}</Text>
+          </View>
         )}
-        <SectionTitle color={dark ? Colors.textMiddle : undefined}>{t(habitSummary ? 'videos_title' : sectionTitleKey)}</SectionTitle>
-        <View style={styles.grid}>
-          {items.map((item) => (
-            <View key={`${item.prefix}:${wantedVideo ?? ''}`} style={wide ? styles.cellWide : styles.cellFull}>
-              <ChecklistItemCard
-                storageKey={dailyKey(item.prefix, date)}
-                label={t(item.labelKey)}
-                videos={item.videos}
-                wantedVideo={wantedVideo}
-                color={color}
-                dark={dark}
-                showCheckbox={tickable && !habitSummary}
-                browse={browse}
-                onPlay={(videoId, videoTitle) =>
-                  recordRecent({
-                    id: videoId,
-                    kind,
-                    title: videoTitle ?? t(item.labelKey),
-                    category,
-                    href: videoHref(pathname, videoId),
-                    categoryHref: pathname,
-                  })
-                }
-              />
-            </View>
-          ))}
-        </View>
         {footer}
         <HealthTip hintKeys={hintKeys} section={section} variant={hintVariant} color={color} />
       </View>
@@ -152,123 +162,42 @@ export function ChecklistScreen({
   );
 }
 
-export function ChecklistItemCard({
-  storageKey,
-  label,
-  videos,
-  wantedVideo,
-  color,
-  dark,
-  showCheckbox,
-  onPlay,
-  browse,
-}: {
-  storageKey: string;
-  label: string;
-  videos: ChecklistItem['videos'];
-  wantedVideo?: string;
-  color: string;
-  dark: boolean;
-  /** Off when the habits summary above already has the tick for this item. */
-  showCheckbox: boolean;
-  onPlay?: (videoId: string, videoTitle?: string) => void;
-  browse?: boolean;
-}) {
+function DoneButton({ checked, onToggle, color, label }: { checked: boolean; onToggle: (next: boolean) => void; color: string; label: string }) {
   const { t } = useI18n();
-  const [checked, setChecked] = useStoredBool(storageKey);
-  const ordered = useMemo(() => orderBySpecificity(videos), [videos]);
-  const [video, setVideo] = useState(() => pickFirstVideo(ordered, wantedVideo));
-  const videoId = typeof video === 'string' ? video : video?.id;
-  const videoTitle = typeof video === 'string' ? undefined : video?.title;
-  const minutes = typeof video === 'string' ? undefined : video?.minutes;
-  const watched = useWatched();
-  const seen = watched.has(videoId ?? '');
-  // A video picked from the list starts right away.
-  const [pickedId, setPickedId] = useState<string>();
-  const listed = useMemo(() => ordered.filter((v): v is ChecklistVideo => typeof v !== 'string'), [ordered]);
-  const cardBackground = dark ? Colors.proMaxCardBg : Colors.white;
-
-  const checkbox = showCheckbox ? (
-    <Checkbox
-      checked={checked}
-      onToggle={setChecked}
-      color={color}
-      label={label}
-      labelStyle={{ color: dark ? Colors.textLow : readableOnWhite(color) }}
-    />
-  ) : (
-    <Text style={[styles.itemTitle, { color: dark ? Colors.textLow : readableOnWhite(color) }]}>{label}</Text>
-  );
-
-  // Items without a video yet still show their checkbox.
-  if (!videoId) {
-    return <Card style={{ backgroundColor: cardBackground }}>{checkbox}</Card>;
-  }
-
+  const { scale, ringStyle } = useTickAnimation(checked);
+  const ink = checked ? onColor(color) : readableOnWhite(color);
   return (
-    <VideoCard
-      autoPlay={videoId === pickedId}
-      background={cardBackground}
-      videoId={videoId}
-      videoTitle={videoTitle}
-      header={checkbox}
-      onPlay={onPlay && (() => onPlay(videoId, videoTitle))}
-      onWatched={() => watched.mark(videoId)}
-      footer={
-        <>
-        <View style={styles.videoFooter}>
-          {videoTitle ? (
-            <Text numberOfLines={2} style={[styles.videoTitle, { flex: 1 }]}>
-              {cleanVideoTitle(videoTitle)}
-              {minutes ? ` · ${minutes} min` : ''}
-            </Text>
-          ) : (
-            <View style={{ flex: 1 }} />
-          )}
-          {videos.length > 1 && (
-            <Pressable
-              role="button"
-              aria-label={t('video_other')}
-              onPress={() => setVideo(pickNext(ordered, video))}
-              style={({ pressed }) => [styles.otherVideo, { borderColor: dark ? Colors.textLow : color }, pressed && { opacity: 0.7 }]}>
-              <MaterialIcons name="shuffle" size={18} color={dark ? Colors.textLow : color} />
-              <Text style={[styles.otherVideoText, { color: dark ? Colors.textLow : readableOnWhite(color) }]}>{t('video_other')}</Text>
-            </Pressable>
-          )}
-        </View>
-        {browse && seen && (
-          <View style={[styles.seen, { backgroundColor: `${color}1F` }]}>
-            <MaterialIcons name="check-circle" size={18} color={color} />
-            <Text style={[styles.otherVideoText, { color: readableOnWhite(color) }]}>{t('video_seen')}</Text>
-          </View>
-        )}
-        {browse && listed.length > 1 && (
-          <VideoList
-            videos={listed}
-            currentId={videoId}
-            isWatched={watched.has}
-            color={color}
-            onSelect={(next) => {
-              setPickedId(next.id);
-              setVideo(next);
-              onPlay?.(next.id, next.title);
-            }}
-          />
-        )}
-        </>
-      }
-    />
+    <Pressable
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onPress={() => {
+        if (checked) tapFeedback();
+        else successFeedback();
+        onToggle(!checked);
+      }}
+      style={({ pressed }) => [styles.done, { borderColor: color }, checked && { backgroundColor: color }, pressed && { opacity: 0.7 }]}>
+      <View>
+        <Animated.View pointerEvents="none" style={[styles.ring, { borderColor: ink }, ringStyle]} />
+        <Animated.View style={{ transform: [{ scale }] }}>
+          <MaterialIcons name={checked ? 'check-circle' : 'radio-button-unchecked'} size={24} color={ink} />
+        </Animated.View>
+      </View>
+      <Text style={[styles.doneText, { color: ink }]}>{t(checked ? 'habit_done' : 'habit_mark')}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
-  cellFull: { width: '100%' },
-  cellWide: { width: '48.5%' },
-  videoFooter: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
-  itemTitle: { ...Type.bodyStrong, textTransform: 'uppercase', marginBottom: 10 },
-  videoTitle: { ...Type.caption, color: '#49454F' },
-  otherVideo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 12 },
-  otherVideoText: { ...Type.label },
-  seen: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 36, marginTop: 8, borderRadius: 18 },
+  tabs: { flexDirection: 'row', gap: 6 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56, paddingVertical: 6, borderRadius: 14, borderWidth: 1.5, borderColor: 'rgba(0, 0, 0, 0.1)' },
+  tabText: { ...Type.micro, color: '#49454F', textAlign: 'center' },
+  track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(0, 0, 0, 0.08)', overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 3 },
+  badge: { position: 'absolute', right: -11, top: -5, backgroundColor: '#FFFFFF', borderRadius: 8 },
+  done: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderWidth: 1.5, borderRadius: 24, paddingHorizontal: 16 },
+  doneText: { ...Type.bodyStrong },
+  ring: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, borderWidth: 2 },
+  allDone: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: -4, marginBottom: 20, paddingHorizontal: 4 },
+  allDoneText: { ...Type.bodyStrong, flex: 1 },
 });

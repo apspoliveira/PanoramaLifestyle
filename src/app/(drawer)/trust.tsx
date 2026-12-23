@@ -18,7 +18,7 @@ const hintKeys: StringKey[] = [
 
 const checklistItems: ChecklistItem[] = [
   // Topic: prayer.
-  { prefix: 'trust_prayer', labelKey: 'trust_prayer', videos: [
+  { prefix: 'trust_prayer', tabKey: 'trust_tab_prayer', icon: 'volunteer-activism', labelKey: 'trust_prayer', videos: [
     { id: '47msFQlOITs', title: 'Oito Hábitos para uma Vida Melhor: Confiança em Deus' },
     { id: '_yN1Spov01w', title: 'Os Oito Remédios Naturais - Confiança em Deus' },
     { id: 'Y-FjFV3n5c4', title: 'Confiança - Segredinhos de Saúde' },
@@ -34,7 +34,7 @@ const checklistItems: ChecklistItem[] = [
     { id: '8eovoywRqe0', title: 'Temperança e confiança em Deus - Semana SOW Saúde' },
   ] },
   // Topic: meditation.
-  { prefix: 'trust_medit', labelKey: 'trust_meditation', videos: [
+  { prefix: 'trust_medit', tabKey: 'trust_tab_medit', icon: 'menu-book', labelKey: 'trust_meditation', videos: [
     { id: 'xVdQCVkdM88', title: 'Confiança em Deus, com o Dr. Daniel Bastos (Rede NEWSTART)' },
     { id: '6xLnA0TeVQ4', title: 'Banho de luz e leitura criativa da Bíblia' },
     { id: 'lziytCV9roo', title: 'Meditação e oração' },
@@ -45,7 +45,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'R1ZdD99oV_Y', title: 'Saúde espiritual: estudo da Palavra de Deus' },
   ] },
   // Topic: gratitude.
-  { prefix: 'trust_gratitude', labelKey: 'trust_gratitude', videos: [
+  { prefix: 'trust_gratitude', tabKey: 'trust_tab_gratitude', icon: 'favorite', labelKey: 'trust_gratitude', videos: [
     { id: 'cw9tpcFTsXw', title: 'Vamos Falar de Saúde? A gratidão e a saúde' },
     { id: 'XPQNoo88oA8', title: 'Importância de ser grato' },
     { id: '4cPiVXoN9b4', title: 'Pelo que você agradece?' },
@@ -57,7 +57,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'MSHMWePGsNk', title: 'A gratidão e a influência do cérebro - Parte 2' },
   ] },
   // Topic: rest.
-  { prefix: 'trust_rest', labelKey: 'trust_rest', videos: [
+  { prefix: 'trust_rest', tabKey: 'trust_tab_rest', icon: 'spa', labelKey: 'trust_rest', videos: [
     { id: '3RNb65evjoA', title: 'Princípios cristãos para o controle da ansiedade' },
     { id: 'ELcRuN7RUOs', title: 'Como conquistar a paz interior?' },
     { id: 'VqYR5b13BQQ', title: 'Boas novas e pensamento positivo' },

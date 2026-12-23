@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card, Icon, ScreenScroll, SectionTitle } from '@/components/ui';
 import { HealthTip } from '@/components/wellness/HealthTip';
-import { useDoneCount } from '@/components/wellness/HabitSummary';
+import { useDoneCount } from '@/hooks/useHabits';
 import { HABIT_PREFIXES } from '@/data/habits';
 import { mixedTips } from '@/data/principles';
 import { useDateParam } from '@/hooks/useDateParam';

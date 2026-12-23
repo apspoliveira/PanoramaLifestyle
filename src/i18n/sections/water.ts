@@ -1,4 +1,8 @@
 export const pt = {
+  "water_tab_importance": "Importância",
+  "water_tab_amount": "Quantidade",
+  "water_tab_body": "No corpo",
+  "water_tab_shower": "Duche",
   "water_daily_label": "HIDRATAÇÃO DIÁRIA",
   "water_drink": "Beba pelo menos 8 copos de água",
   "water_glass_format": "%1$d copo",
@@ -15,6 +19,10 @@ export const pt = {
 };
 
 export const en = {
+  "water_tab_importance": "Importance",
+  "water_tab_amount": "Amount",
+  "water_tab_body": "In the body",
+  "water_tab_shower": "Shower",
   "water_daily_label": "DAILY HYDRATION",
   "water_drink": "Drink at least 8 glasses of water",
   "water_glass_format": "%1$d glass",

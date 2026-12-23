@@ -16,7 +16,7 @@ const hintKeys: StringKey[] = [
 
 const checklistItems: ChecklistItem[] = [
   // Topic: avoiding alcohol and other substances.
-  { prefix: 'temp_subst', labelKey: 'temp_avoid_alcohol', videos: [
+  { prefix: 'temp_subst', tabKey: 'temp_tab_subst', icon: 'no-drinks', labelKey: 'temp_avoid_alcohol', videos: [
     { id: 'Uf6po76qu7Y', title: 'Temperança - Segredinhos de Saúde' },
     { id: 'fz-FATINz2w', title: 'Consumo de bebidas alcoólicas' },
     { id: 'ii57AfiRGPk', title: 'Bebidas alcoólicas e o coração' },
@@ -34,7 +34,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'SzP9nMJaiRQ', title: 'Dia Mundial Sem Tabaco - Parte 2' },
   ] },
   // Topic: caffeine use.
-  { prefix: 'temp_caff', labelKey: 'temp_caffeine', videos: [
+  { prefix: 'temp_caff', tabKey: 'temp_tab_caff', icon: 'local-cafe', labelKey: 'temp_caffeine', videos: [
     { id: 't9uNgDtT6pE', title: 'Café e cafeína' },
     { id: 'SDQCjG0hht8', title: 'Efeitos da cafeína no corpo' },
     { id: 'c6tQTCXKhy8', title: 'A cafeína traz benefícios para nossa mente?' },
@@ -44,7 +44,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'YOXkIPr5oVQ', title: 'Bebidas energéticas e isotónicos' },
   ] },
   // Topic: balance and moderation.
-  { prefix: 'temp_bal', labelKey: 'temp_balance', videos: [
+  { prefix: 'temp_bal', tabKey: 'temp_tab_bal', icon: 'balance', labelKey: 'temp_balance', videos: [
     { id: 'JGk-6kIhEhs', title: 'Temperança, com a Dra. Cristina Dias (Rede NEWSTART)' },
     { id: 'TA7HYpUqAGM', title: 'Como encontrar a felicidade e manter o equilíbrio' },
     { id: '0n2sdUMJjCM', title: 'Menos açúcar, mais vida' },
@@ -54,7 +54,7 @@ const checklistItems: ChecklistItem[] = [
     { id: 'g3cmOcLb2VQ', title: 'Oito Remédios Naturais - Temperança' },
   ] },
   // Topic: self-control.
-  { prefix: 'temp_self', labelKey: 'temp_self_control', videos: [
+  { prefix: 'temp_self', tabKey: 'temp_tab_self', icon: 'front-hand', labelKey: 'temp_self_control', videos: [
     { id: 'PzndydyKv_E', title: 'Adquirindo autocontrole' },
     { id: 'cvLPiRTACDE', title: 'Como adquirir controle emocional nas adversidades' },
     { id: 'Ds9OAzs9ThY', title: 'Como desenvolver a serenidade' },

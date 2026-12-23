@@ -1,6 +1,7 @@
 import { StyleSheet, Text } from 'react-native';
 
 import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
+import { moreFruitVegetableVideos, moreLegumeVideos, moreLimitProcessedVideos, moreWholeGrainVideos } from '@/data/nutritionVideos';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { Type } from '@/typography';
@@ -138,12 +139,15 @@ const nutVideos: ChecklistVideo[] = [
   { id: 'mpivMl-ltX8', title: 'Leites de castanha-do-pará e de amendoim' },
 ];
 
+/** Keeps the hand-picked opening video, then the newer ones, then the rest. */
+const withMore = ([first, ...rest]: ChecklistVideo[], more: ChecklistVideo[]) => [first, ...more, ...rest];
+
 const checklistItems: ChecklistItem[] = [
-  { prefix: 'nutrition_fruit_veg', labelKey: 'nutrition_check_fruit_veg', videos: fruitVegetableVideos },
-  { prefix: 'nutrition_whole_grains', labelKey: 'nutrition_check_whole_grains', videos: wholeGrainVideos },
+  { prefix: 'nutrition_fruit_veg', labelKey: 'nutrition_check_fruit_veg', tabKey: 'nutrition_tab_fruit_veg', icon: 'eco', videos: withMore(fruitVegetableVideos, moreFruitVegetableVideos) },
+  { prefix: 'nutrition_whole_grains', labelKey: 'nutrition_check_whole_grains', tabKey: 'nutrition_tab_whole_grains', icon: 'grass', videos: withMore(wholeGrainVideos, moreWholeGrainVideos) },
   // Legumes, nuts and seeds share one habit, so the page keeps four video cards.
-  { prefix: 'nutrition_legumes', labelKey: 'nutrition_check_legumes', videos: [...legumeVideos, ...nutVideos] },
-  { prefix: 'nutrition_limit_processed', labelKey: 'nutrition_check_limit_processed', videos: limitProcessedVideos },
+  { prefix: 'nutrition_legumes', labelKey: 'nutrition_check_legumes', tabKey: 'nutrition_tab_legumes', icon: 'spa', videos: withMore([...legumeVideos, ...nutVideos], moreLegumeVideos) },
+  { prefix: 'nutrition_limit_processed', labelKey: 'nutrition_check_limit_processed', tabKey: 'nutrition_tab_limit_processed', icon: 'no-food', videos: withMore(limitProcessedVideos, moreLimitProcessedVideos) },
 ];
 
 /** Nutrition pillar opened from the talks hub; same checklist layout as Exercise, Air, Rest and Trust. */

@@ -28,12 +28,13 @@ export function CounterCard({ color, icon, title, value, goal, unit, onMinus, on
 
   return (
     <Card padding={20} style={styles.card}>
+      {/* On its own row: between the icon and the stepper a long title was cut off on phones. */}
+      <Text style={styles.eyebrow}>{title}</Text>
       <View style={styles.top}>
         <View style={[styles.tile, { backgroundColor: `${color}26` }]}>
           <MaterialIcons name={icon} size={28} color={readableOnWhite(color, 3)} />
         </View>
         <View style={styles.text}>
-          <Text style={styles.eyebrow} numberOfLines={2}>{title}</Text>
           <View style={styles.valueRow} aria-live="polite" aria-label={`${value} / ${goal} ${unit}`}>
             <Text style={styles.value}>{value}</Text>
             <Text style={styles.goal}>{`/ ${goal} ${unit}`}</Text>
@@ -86,8 +87,8 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tile: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1 },
-  eyebrow: { ...Type.eyebrow, color: '#49454F' },
-  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 2 },
+  eyebrow: { ...Type.eyebrow, color: '#49454F', marginBottom: 12 },
+  valueRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 },
   value: { fontFamily: Fonts.heading, fontSize: 36, lineHeight: 42, color: '#1C1B1F', fontVariant: ['tabular-nums'] },
   goal: { ...Type.caption, color: '#49454F' },
   stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, padding: 4, gap: 2 },

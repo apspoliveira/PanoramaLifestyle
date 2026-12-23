@@ -1,14 +1,7 @@
-import { useLocalSearchParams, usePathname } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-
-import { HealthTip } from '@/components/wellness/HealthTip';
 import { CounterCard } from '@/components/pillar';
-import { DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
-import { ChecklistItemCard, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
+import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useI18n } from '@/i18n';
-import { recordRecent, videoHref } from '@/services/recents';
 import { dailyKey, useStoredNumber } from '@/services/storage';
 import { Colors } from '@/theme';
 import { tapFeedback } from '@/utils/haptics';
@@ -30,7 +23,7 @@ const HINT_KEYS: StringKey[] = [
   'hint_sun_9',
   'hint_sun_10',
 ];
-// Four video cards, each with its own list; "Outro vídeo" switches within the list.
+// One list per tab.
 const BENEFITS_VIDEOS: ChecklistVideo[] = [
   { id: '5mvinQkGbm4', title: 'Saúde com Estilo - Luz Solar' },
   { id: 'uZ0cnEOuL-Q', title: 'A importância da luz solar para a saúde' },
@@ -64,26 +57,27 @@ const CARE_VIDEOS: ChecklistVideo[] = [
   { id: 'V60dZ-O_Tlw', title: 'Osteoporose: como prevenir de forma natural' },
 ];
 
+const VIDEO_ITEMS: ChecklistItem[] = [
+  { prefix: 'sun_video_benefits', tabKey: 'sun_tab_benefits', icon: 'wb-sunny', labelKey: 'sun_benefits_label', videos: BENEFITS_VIDEOS },
+  { prefix: 'sun_video_vitd', tabKey: 'sun_tab_vitd', icon: 'science', labelKey: 'sun_vitamin_d_label', videos: VITAMIN_D_VIDEOS },
+  { prefix: 'sun_video_mood', tabKey: 'sun_tab_mood', icon: 'mood', labelKey: 'sun_mood_label', videos: MOOD_VIDEOS },
+  { prefix: 'sun_video_care', tabKey: 'sun_tab_care', icon: 'healing', labelKey: 'sun_care_label', videos: CARE_VIDEOS },
+];
+
 export default function SunScreen() {
   const { t } = useI18n();
   const date = useDateParam();
-  const [width, setWidth] = useState(0);
-  const wide = width >= 560;
   const [minutes, setMinutes] = useStoredNumber(dailyKey('sun_mins', date));
 
-  const pathname = usePathname();
-  const { video: wanted } = useLocalSearchParams<{ video?: string }>();
-  const slots = [
-    { key: 'benefits', label: t('sun_benefits_label'), videos: BENEFITS_VIDEOS },
-    { key: 'vitd', label: t('sun_vitamin_d_label'), videos: VITAMIN_D_VIDEOS },
-    { key: 'mood', label: t('sun_mood_label'), videos: MOOD_VIDEOS },
-    { key: 'care', label: t('sun_care_label'), videos: CARE_VIDEOS },
-  ];
-
   return (
-    <ScreenScroll background={COLOR}>
-      <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        <DayBar date={date} color={COLOR} calendarSection="sun" />
+    <ChecklistScreen
+      section="sun"
+      hintKeys={HINT_KEYS}
+      hintVariant="translucent"
+      sectionTitleKey="videos_title"
+      habits={false}
+      items={VIDEO_ITEMS}
+      header={
         <CounterCard
           color={COLOR}
           icon="wb-sunny"
@@ -101,42 +95,7 @@ export default function SunScreen() {
             setMinutes(Math.min(MAX_MINUTES, minutes + STEP));
           }}
         />
-
-        <SectionTitle>{t('videos_title')}</SectionTitle>
-        <View style={styles.grid}>
-          {slots.map((slot) => (
-            <View key={`${slot.key}:${wanted ?? ''}`} style={wide ? styles.cellWide : styles.cellFull}>
-              <ChecklistItemCard
-                storageKey={`sun_video_${slot.key}`}
-                label={slot.label}
-                videos={slot.videos}
-                wantedVideo={wanted}
-                color={COLOR}
-                dark={false}
-                showCheckbox={false}
-                onPlay={(videoId, videoTitle) =>
-                  recordRecent({
-                    id: videoId,
-                    kind: 'talk',
-                    title: videoTitle ?? slot.label,
-                    category: t('nav_sun'),
-                    href: videoHref(pathname, videoId),
-                    categoryHref: pathname,
-                  })
-                }
-              />
-            </View>
-          ))}
-        </View>
-
-        <HealthTip section="sun" hintKeys={HINT_KEYS} variant="translucent" color={COLOR} />
-      </View>
-    </ScreenScroll>
+      }
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
-  cellFull: { width: '100%' },
-  cellWide: { width: '48.5%' },
-});

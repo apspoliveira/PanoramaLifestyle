@@ -1,4 +1,8 @@
 export const pt = {
+  "sun_tab_benefits": "Benefícios",
+  "sun_tab_vitd": "Vitamina D",
+  "sun_tab_mood": "Humor",
+  "sun_tab_care": "Ossos e pele",
   "sun_care_label": "OSSOS FORTES E CUIDADOS COM A PELE",
   "sun_mood_label": "SOL E BOM HUMOR",
   "sun_benefits_label": "BENEFÍCIOS DA LUZ SOLAR",
@@ -11,6 +15,10 @@ export const pt = {
 };
 
 export const en = {
+  "sun_tab_benefits": "Benefits",
+  "sun_tab_vitd": "Vitamin D",
+  "sun_tab_mood": "Mood",
+  "sun_tab_care": "Bones, skin",
   "sun_care_label": "STRONG BONES AND SKIN CARE",
   "sun_mood_label": "SUNLIGHT AND MOOD",
   "sun_benefits_label": "BENEFITS OF SUNLIGHT",

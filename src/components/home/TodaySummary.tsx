@@ -3,7 +3,7 @@ import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card, SectionTitle } from '@/components/ui';
-import { useDoneCount } from '@/components/wellness/HabitSummary';
+import { useDoneCount } from '@/hooks/useHabits';
 import { ALL_HABITS } from '@/data/habits';
 import { useI18n } from '@/i18n';
 import { sectionById } from '@/theme';

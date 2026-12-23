@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useI18n } from '@/i18n';
 import { Colors, type SectionId } from '@/theme';
@@ -29,6 +29,8 @@ export function DayBar({
   const isToday = date === today();
   const formatted = parseDate(date).toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long' });
   const label = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+  // On small phones the buttons leave little room: weekday and date get a line each, in smaller type.
+  const narrow = useWindowDimensions().width < 360;
 
   const goToDay = (offset: number) => {
     const base = parseDate(date);
@@ -36,10 +38,12 @@ export function DayBar({
   };
 
   return (
-    <View style={styles.dayBar}>
+    <View style={[styles.dayBar, narrow && styles.dayBarNarrow]}>
       <RoundButton icon="chevron-left" color={color} label={t('nutrition_prev_day')} onPress={() => goToDay(-1)} />
       <View style={styles.dayText}>
-        <Text style={[styles.dayLabel, { color: onColor(background) }]} numberOfLines={2}>{label}</Text>
+        <Text style={[styles.dayLabel, narrow && styles.dayLabelNarrow, { color: onColor(background) }]} numberOfLines={2}>
+          {narrow ? label.replace(', ', ',\n') : label}
+        </Text>
         {!isToday && (
           <Pressable role="button" onPress={() => router.setParams({ date: today() })} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={styles.todayChip}>
             <Text style={[styles.todayText, { color: onColor(background) }]}>{t('nutrition_today')}</Text>
@@ -73,8 +77,10 @@ function RoundButton({ icon, color, label, onPress }: { icon: IconName; color: s
 
 const styles = StyleSheet.create({
   dayBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 20 },
+  dayBarNarrow: { gap: 4 },
   dayText: { flex: 1, alignItems: 'center', gap: 4 },
   dayLabel: { fontFamily: Fonts.heading, fontSize: 20, lineHeight: 26, color: '#FFFFFF', textAlign: 'center' },
+  dayLabelNarrow: { fontSize: 16, lineHeight: 22 },
   todayChip: { backgroundColor: 'rgba(255, 255, 255, 0.25)', borderRadius: 14, paddingHorizontal: 12, minHeight: 36, justifyContent: 'center' },
   todayText: { ...Type.label, color: '#FFFFFF' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.15)' },
