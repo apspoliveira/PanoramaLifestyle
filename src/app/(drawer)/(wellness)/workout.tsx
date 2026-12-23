@@ -50,6 +50,8 @@ const checklistItems: ChecklistItem[] = [
   },
   {
     prefix: 'workout_info',
+    // Talks about exercise: watching one isn't exercising, so it is not a habit.
+    extra: true,
     tabKey: 'workout_tab_info',
     icon: 'info-outline',
     labelKey: 'workout_learn_more',

@@ -6,7 +6,7 @@ export const HABIT_PREFIXES: Record<SectionId, string[]> = {
   talks: [],
   settings: [],
   nutrition: ['nutrition_fruit_veg', 'nutrition_whole_grains', 'nutrition_legumes', 'nutrition_limit_processed'],
-  workout: ['workout_strength', 'workout_cardio', 'workout_flexibility', 'workout_light', 'workout_info'],
+  workout: ['workout_strength', 'workout_cardio', 'workout_flexibility', 'workout_light'],
   water: ['water_video_importance', 'water_video_amount', 'water_video_body', 'water_hydro'],
   sun: ['sun_video_benefits', 'sun_video_vitd', 'sun_video_mood', 'sun_video_care'],
   air: ['air_fresh', 'air_vent', 'air_deep', 'air_clean'],
