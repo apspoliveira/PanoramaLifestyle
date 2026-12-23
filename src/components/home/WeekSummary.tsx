@@ -30,7 +30,7 @@ const THEMES: { id: SectionId; href: Href }[] = [
 interface Day {
   date: string;
   weekday: number;
-  /** Habits done that day. */
+  /** Themes with at least one habit done that day. */
   done: number;
   /** Prefixes of those habits. */
   ticked: Set<string>;
@@ -50,7 +50,7 @@ async function loadWeek(): Promise<Day[]> {
     const stored = new Map(pairs);
     for (const day of days) {
       day.ticked = new Set(ALL_HABITS.filter((prefix) => stored.get(dailyKey(prefix, day.date)) === 'true'));
-      day.done = day.ticked.size;
+      day.done = THEMES.filter(({ id }) => HABIT_PREFIXES[id].some((prefix) => day.ticked.has(prefix))).length;
     }
   } catch {
     // Storage failures leave the week empty.
@@ -92,7 +92,7 @@ export function WeekSummary({ titleColor }: { titleColor: string }) {
   if (!days) return null;
   const streak = streakOf(days);
   const { done: today, ticked } = days[days.length - 1];
-  const total = ALL_HABITS.length;
+  const total = THEMES.length;
 
   return (
     <>
@@ -103,7 +103,7 @@ export function WeekSummary({ titleColor }: { titleColor: string }) {
             <MaterialIcons name="local-fire-department" size={22} color={today > 0 ? color : GREY} />
           </View>
           <View style={styles.headText}>
-            <Text style={styles.headline}>{t('today_progress', today, total)}</Text>
+            <Text style={styles.headline}>{t('today_themes', today, total)}</Text>
             {streak > 1 && <Text style={styles.weekday}>{t('week_streak', streak)}</Text>}
           </View>
         </View>
@@ -118,7 +118,7 @@ export function WeekSummary({ titleColor }: { titleColor: string }) {
               <Pressable
                 key={id}
                 role="link"
-                aria-label={`${t(section.labelKey)}: ${t('today_progress', count, prefixes.length)}`}
+                aria-label={`${t(section.labelKey)}: ${t('theme_progress', count, prefixes.length)}`}
                 onPress={() => router.navigate(href)}
                 style={({ pressed }) => [styles.theme, { width: themeWidth }, pressed && { opacity: 0.7 }]}>
                 <View style={[styles.themeBox, count > 0 && { backgroundColor: `${section.color}1F` }]}>

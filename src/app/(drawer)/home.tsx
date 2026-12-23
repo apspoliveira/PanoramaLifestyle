@@ -63,6 +63,8 @@ export default function HomeScreen() {
   // Clearing can't be undone, so the first press only asks for confirmation.
   const [confirmingClear, setConfirmingClear] = useState(false);
   const twoColumns = width >= 560;
+  // On narrow phones the four filters share one row instead of wrapping.
+  const tight = width > 0 && width < 330;
   const dateLabel = (item: RecentItem) =>
     relativeDay(item.viewedAt, language, { today: t('nutrition_today'), yesterday: t('date_yesterday') });
   const recents: Record<RecentKind, RecentItem[]> = {
@@ -108,7 +110,7 @@ export default function HomeScreen() {
               </Pressable>
             )}
           </View>
-          <View role="tablist" style={styles.filters}>
+          <View role="tablist" style={[styles.filters, tight && styles.filtersTight]}>
             {FILTERS.map((option) => {
               const selected = filter === option.id;
               return (
@@ -120,7 +122,7 @@ export default function HomeScreen() {
                     setFilter(option.id);
                     setConfirmingClear(false);
                   }}
-                  style={[styles.filter, selected && styles.filterSelected]}>
+                  style={[styles.filter, tight && styles.filterTight, selected && styles.filterSelected]}>
                   <Text style={[styles.filterText, selected && styles.filterTextSelected]}>{t(option.labelKey)}</Text>
                 </Pressable>
               );
@@ -214,7 +216,7 @@ function ResumeRow({
           {t(section.titleKey)}
           {item ? `${item.kind === 'talk' ? ` · ${item.category}` : ''} · ${dateLabel(item)}` : ''}
         </Text>
-        <Text style={styles.rowTitle} numberOfLines={item ? 2 : 1}>
+        <Text style={styles.rowTitle} numberOfLines={2}>
           {item ? cleanVideoTitle(item.title, true) : `${t(section.emptyKey)} ${t('home_explore')}`}
         </Text>
       </View>
@@ -241,6 +243,8 @@ const styles = StyleSheet.create({
   },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
   filter: { minHeight: 44, paddingHorizontal: 10, borderRadius: 20, borderWidth: 1.5, borderColor: 'rgba(37, 37, 22, 0.45)', justifyContent: 'center' },
+  filtersTight: { flexWrap: 'nowrap', gap: 4 },
+  filterTight: { flexGrow: 1, paddingHorizontal: 4, alignItems: 'center' },
   filterSelected: { backgroundColor: palette.ink, borderColor: palette.ink },
   filterText: { ...Type.label, color: palette.ink },
   filterTextSelected: { color: palette.white },
