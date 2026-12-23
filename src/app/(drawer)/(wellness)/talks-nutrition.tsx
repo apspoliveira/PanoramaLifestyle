@@ -158,7 +158,6 @@ export default function TalksNutritionScreen() {
       section="nutrition"
       hintKeys={hintKeys}
       hintVariant="light"
-      sectionTitleKey="nutrition_section"
       items={checklistItems}
       footer={<Text style={styles.source}>{t('nutrition_source')}</Text>}
     />

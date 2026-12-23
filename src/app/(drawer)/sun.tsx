@@ -1,16 +1,6 @@
-import { CounterCard } from '@/components/pillar';
 import { ChecklistScreen, type ChecklistItem, type ChecklistVideo } from '@/components/wellness/ChecklistScreen';
-import { useDateParam } from '@/hooks/useDateParam';
-import { useI18n } from '@/i18n';
-import { dailyKey, useStoredNumber } from '@/services/storage';
-import { Colors } from '@/theme';
-import { tapFeedback } from '@/utils/haptics';
 import type { StringKey } from '@/i18n/strings';
 
-const COLOR = Colors.sun;
-const GOAL_MINUTES = 20;
-const STEP = 5;
-const MAX_MINUTES = 180;
 const HINT_KEYS: StringKey[] = [
   'hint_sun_1',
   'hint_sun_2',
@@ -34,6 +24,14 @@ const BENEFITS_VIDEOS: ChecklistVideo[] = [
   { id: 'KVkm3LqGQ7Y', title: 'Luz Solar - Treinamento feira de Saúde' },
   { id: 'uVKlZxwSdZc', title: '8 remédios: Sol e Ar Puro' },
   { id: 'zYPiSO-MBmE', title: 'O Poder Curativo do Ar e da Luz Solar - Vida Abundante' },
+  { id: 'Jiu0R9A-hXM', title: 'Semana da Mudança: LUZ SOLAR', minutes: 51 },
+  { id: 'JrizCfDqaVM', title: 'Hipovitaminose D e luz solar - Parte 1', minutes: 2 },
+  { id: 'LowmQlFgC4E', title: 'Luz Solar - Parte 2', minutes: 22 },
+  { id: '5KaZjtryXEk', title: 'Luz Solar - Parte 1', minutes: 2 },
+  { id: '8ZLCnBPzGFc', title: 'Especial Verão: Cuidados com o sol', minutes: 52 },
+  { id: '2uVYr_d1FlE', title: 'Como se preparar para o verão - Parte 2', minutes: 27 },
+  { id: 'odQ8yFZYJ5s', title: 'Como se preparar para o verão - Parte 1', minutes: 18 },
+  { id: 'Ea4P4bXwSPc', title: 'O poder do sol - Parte 2', minutes: 27 },
 ];
 const VITAMIN_D_VIDEOS: ChecklistVideo[] = [
   { id: '1QaprloI2So', title: 'Vamos Falar de Saúde? Vitamina D' },
@@ -43,10 +41,72 @@ const VITAMIN_D_VIDEOS: ChecklistVideo[] = [
   { id: 'uEE9Buuzoto', title: 'Hipovitaminose D e luz solar - Parte 2' },
   { id: '1mMOACgDekk', title: 'Aumente a sua imunidade com a vitamina D' },
   { id: 'Dg5jO9eWneY', title: 'Vitamina D - Muito importante' },
+  { id: 'fM5EqZwzVCc', title: 'Dsitúrbios da vitamina D - Parte 1', minutes: 22 },
+  { id: 'FHw4_XGJzDA', title: 'Vitamina D - Parte 1', minutes: 3 },
+  { id: 'LIV8Y5w_a9U', title: 'Vitamina D - Parte 1', minutes: 1 },
+  { id: 'rKpROrlOHDE', title: 'Vitamina D e Câncer - parte 2', minutes: 11 },
+  { id: 'Xf2pCgMDsH0', title: 'Vitamina D e Câncer - parte 1', minutes: 13 },
+  { id: 's17kq3YncrQ', title: 'Vitamina D e raquitismo', minutes: 3 },
 ];
 const MOOD_VIDEOS: ChecklistVideo[] = [
   { id: 'EMDlJR--ets', title: 'A luz solar contra a depressão' },
   { id: 'bAbmgy-Vwys', title: 'Vitamina D e sua importância para o humor' },
+  { id: 'gwBNYzeIxec', title: 'MELATONINA: O hormônio do sono NATURAL', minutes: 49 },
+  { id: 'KyxAniMlwwQ', title: 'Semana Mente Feliz: Tristeza e depressão - Parte 1', minutes: 27 },
+  { id: 'nNOgUpQpeJg', title: 'Semana Mente Feliz: Tristeza e depressão - Parte 2', minutes: 19 },
+  { id: 'GynnvJ1uevA', title: 'Semana Mente Feliz: Tristeza e depressão - Parte 3', minutes: 20 },
+  { id: 'Hh-EgOMq-TA', title: 'Semana Mente Feliz: Tristeza e depressão - Parte 4', minutes: 12 },
+  { id: 'nRd_zdoY6Qc', title: 'Depressão, tristeza e melancolia - Parte 1', minutes: 33 },
+  { id: 'rBxKv9VYqWQ', title: 'Depressão, tristeza e melancolia - Parte 2', minutes: 24 },
+  { id: '1c9TMf_Xj4Y', title: 'Depressão, tristeza e melancolia - Parte 3', minutes: 14 },
+  { id: 'lSUfG5a7Poc', title: 'Depressão, tristeza e melancolia - Parte 4', minutes: 7 },
+  { id: 'IZXCzAGWapQ', title: 'Melatonina - Parte 1', minutes: 16 },
+  { id: 'QHrVDBBkI_A', title: 'Melatonina - Parte 2', minutes: 25 },
+  { id: 'bAOLTR_4SKs', title: 'Melatonina - Parte 3', minutes: 18 },
+  { id: 'rM_0amrgX4I', title: 'SOBRE(VIVER): Depressão', minutes: 12 },
+  { id: 'WjyOVZmWwKc', title: 'Depressão na melhor idade', minutes: 8 },
+  { id: 'fPFcMWlPFKA', title: 'Depressão do homem e Shake de laranja', minutes: 13 },
+  { id: 'F6R9lqa6Rko', title: 'Depressão na gravidez e Primeiros socorros', minutes: 17 },
+  { id: '8otVpDhvOpY', title: 'Como a ansiedade se desenvolve e Depressão em família', minutes: 14 },
+  { id: 'oSh4xGMlS2s', title: 'Ansiedade, depressão e strogonoff vegetariano', minutes: 49 },
+  { id: '3XxW-hwyTuA', title: 'Claramente: Psiquiatra explica os gatilhos da depressão e como lidar', minutes: 14 },
+  { id: 'Up_N40T7_zY', title: 'Claramente: Relação entre exercício físico e a depressão', minutes: 15 },
+  { id: 'cBEWn5T8veE', title: 'Quinta do Mexa-se: Exercício e depressão na terceira idade - Parte 3', minutes: 12 },
+  { id: 'cyAZ7UazOAI', title: 'Quinta do Mexa-se: Exercício e depressão na terceira idade - Parte 2', minutes: 23 },
+  { id: 'Cf8zFDlDCZg', title: 'Quinta do Mexa-se: Exercício e depressão na terceira idade - Parte 1', minutes: 25 },
+  { id: 'dtvqoLUngvo', title: 'Ansiedade e depressão 50+ - Parte 4', minutes: 13 },
+  { id: 'nwSw3Zu2xwk', title: 'Ansiedade e depressão 50+ - Parte 3', minutes: 15 },
+  { id: '06PPGXZG_6E', title: 'Ansiedade e depressão 50+ - Parte 2', minutes: 19 },
+  { id: '9TTmE9TrM74', title: 'Ansiedade e depressão 50+ - Parte 1', minutes: 30 },
+  { id: 'JFSEDevRSng', title: 'Claramente: Depressão', minutes: 17 },
+  { id: 'LCKdUXPvSLo', title: 'Depressão e Antidepressivos - Parte 3', minutes: 9 },
+  { id: 'b9RsVyaPpR0', title: 'Depressão e Antidepressivos - Parte 2', minutes: 21 },
+  { id: 'duFjd8zNTAk', title: 'Depressão e Antidepressivos - Parte 1', minutes: 21 },
+  { id: '5dnQP-rdC-0', title: 'Claramente: Como a depressão se desenvolve nas pessoas fortes', minutes: 11 },
+  { id: 'W4Ru40ZjYKs', title: 'Claramente: Veja segunda parte sobre novidades sobre a depressão', minutes: 13 },
+  { id: 'ALue0jIMEE8', title: 'Claramente: Novas informações sobre a depressão', minutes: 10 },
+  { id: '5rjEQXkwPeI', title: 'Semana Sentimentos: Depressão - Parte 4', minutes: 12 },
+  { id: '10a8COTlUEw', title: 'Semana Sentimentos: Depressão - Parte 3', minutes: 15 },
+  { id: '3ERvLprlLIc', title: 'Semana Sentimentos: Depressão - Parte 2', minutes: 20 },
+  { id: 'QvarpOAREqI', title: 'Claramente: O que causa uma depressão?', minutes: 11 },
+  { id: '_gcBV10ST4g', title: 'Claramente: Qual a relação entre depressão e desesperança?', minutes: 13 },
+  { id: '2gAtp2ZTTP4', title: 'Claramente: Os tipos de terapia psicológica para a depressão', minutes: 11 },
+  { id: 'YuaLjNcp8BM', title: 'Claramente: Depressão na adolescência - Parte 3', minutes: 10 },
+  { id: 'fX_xeQ1MykI', title: 'Claramente: Timidez e sua relação com ansiedade e depressão - Parte 3', minutes: 12 },
+  { id: 'fhLd7X2B30w', title: 'Depressão na adolescência - Parte 2', minutes: 25 },
+  { id: 'RPbiOFqMtAY', title: 'Claramente: Enxergar a origem da dor é essencial na depressão - Parte 3', minutes: 13 },
+  { id: '1lhVJwmg3s8', title: 'Claramente: Depressão bipolar e não bipolar - Imunidade eficiente - Parte 3', minutes: 13 },
+  { id: 'fiyxoS8Fnpg', title: 'Claramente: Estratégias para vencer a depressão - O estresse e a saúde do coração-Parte 3', minutes: 13 },
+  { id: '6OMRXyw2eDc', title: 'Depressão - Parte 2', minutes: 27 },
+  { id: '8zwGwBUDkFc', title: 'Claramente: Diferenças entre depressão bipolar e não bipolar - Fitoterapia - Parte 3', minutes: 10 },
+  { id: 'L6qsy-rXbkA', title: 'Claramente: Crianças com ansiedade e depressão - Relacionamentos e a mente - Parte 3', minutes: 11 },
+  { id: 'jQ51MEZqVLk', title: 'Claramente: Crianças com ansiedade e depressão - Acidentes de trabalho - Parte 3', minutes: 10 },
+  { id: '32E_goC56iM', title: 'Dieta contra depressão - Parte 2', minutes: 22 },
+  { id: 'klgfAJ1u8BM', title: 'Claramente: Como curar um estado depressivo - Como não engordar na gravidez - Parte 3', minutes: 11 },
+  { id: 'm0Q7cblFctU', title: 'Ansiedade e a depressão - Parte 2', minutes: 24 },
+  { id: 'l25zw54G3W4', title: 'O princípio da mesa posta no lar - Ansiedade e a depressão - Parte 3', minutes: 12 },
+  { id: 'eONORBMIwQ0', title: 'Minha Horta na Cidade: como fazer um  canteiro de couve - Depressão - Parte 3', minutes: 7 },
+  { id: '-vFeHemp0NA', title: 'Depressão - Parte 2', minutes: 24 },
 ];
 const CARE_VIDEOS: ChecklistVideo[] = [
   { id: 'lf-0vYxKsIE', title: 'Ossos fortes' },
@@ -55,6 +115,43 @@ const CARE_VIDEOS: ChecklistVideo[] = [
   { id: 'ZNpAQ4Wwg7Y', title: 'Vamos Falar de Saúde? Osteoporose' },
   { id: 'xFB3U1_3Qcs', title: 'Protetor solar - Dra. Cristiane Kafler' },
   { id: 'V60dZ-O_Tlw', title: 'Osteoporose: como prevenir de forma natural' },
+  { id: 'l_-UY4Nlmsw', title: 'Câncer de pele - Parte 1', minutes: 3 },
+  { id: 'Tsle5TdZDUs', title: 'Câncer de pele - Parte 2', minutes: 22 },
+  { id: 'ELtHhkBjXtg', title: 'Combate ao câncer de pele - Parte 1', minutes: 2 },
+  { id: 'JzPpiFKzzSU', title: 'Combate ao câncer de pele - Parte 2', minutes: 25 },
+  { id: 'fYfymJg78kA', title: 'Câncer de pele', minutes: 12 },
+  { id: 'AodjP19XKoA', title: 'Osteoporose - Parte 1', minutes: 2 },
+  { id: 'gh8mH1UtMxg', title: 'Osteoporose - Parte 2', minutes: 25 },
+  { id: 'XEYvk6rBqJw', title: 'O que é a osteoporose?', minutes: 14 },
+  { id: 'igsmZNHsMeE', title: 'Bronzeamento natural', minutes: 12 },
+  { id: 'AdnFK5HdsNs', title: 'Benefícios da atividade física para osteoporose', minutes: 13 },
+  { id: 'h5HIrZasQr8', title: 'Saúde da mulher: menopausa e osteoporose', minutes: 13 },
+  { id: '6lAW_ErUhIg', title: 'Osteoporose - Parte 2', minutes: 18 },
+  { id: '5Wha_uBZrSA', title: 'Osteoporose - Parte 1', minutes: 27 },
+  { id: 'qbzBl-AqjYo', title: 'Sarcopenia e osteoporose - Parte 2', minutes: 18 },
+  { id: 'JuA-0cDTufw', title: 'Sarcopenia e osteoporose - Parte 1', minutes: 27 },
+  { id: 'gUCeyJ6xaDI', title: 'Dia mundial da osteoporose - Parte 2', minutes: 22 },
+  { id: 'fx0O5z4-A3U', title: 'Dia mundial da osteoporose - Parte 1', minutes: 21 },
+  { id: 'Xj48XXO0hkk', title: 'Osteopenia e Osteoporose - Parte 2', minutes: 20 },
+  { id: 'cmaq2LxA4vA', title: 'Osteopenia e Osteoporose - Parte 1', minutes: 25 },
+  { id: 'xmRWk3trqKc', title: 'Cuidados com a pele no inverno - Parte 2', minutes: 23 },
+  { id: 'oRnbO5mR93w', title: 'Cuidados com a pele no inverno - Parte 1', minutes: 26 },
+  { id: 'xvn0tACybmA', title: 'A pele no verão e inverno - Parte 2', minutes: 24 },
+  { id: 'X9duz7nooOA', title: 'Cuidados com a pele ressecada - Parte 2', minutes: 25 },
+  { id: 'cN50-dlxBpM', title: 'Cuidados com a pele depois dos 40 anos - Parte 2', minutes: 23 },
+  { id: 'r__jBli93s4', title: 'Bronzeamento no verão - Parte 2', minutes: 23 },
+  { id: 'XOyvAxuecmU', title: 'Dia mundial da Osteoporose - Parte 2', minutes: 28 },
+  { id: 'LuFMM3r1AcE', title: 'Osteopenia e osteoporose - Parte 2', minutes: 23 },
+  { id: '98vZCzHS6jk', title: 'Pilates em Casa - Exercícios para o fortalecimento - Dia de combate à osteoporose-Parte 3', minutes: 11 },
+  { id: 'RHywl3t8JVo', title: 'Dia mundial de combate à osteoporose - Parte 2', minutes: 24 },
+  { id: 'zkEkOIbXejY', title: 'Osteoporose - Parte 2', minutes: 23 },
+  { id: 'AFRV_j0hikc', title: 'Cuidados com a pele do bebê - Parte 2', minutes: 24 },
+  { id: 'W-GLhS6I9t8', title: 'Síndrome do pôr-do-sol - Parte 2', minutes: 19 },
+  { id: 'VDlclWymswg', title: 'Os riscos da alta exposição ao sol - Parte 2', minutes: 21 },
+  { id: 'kDTq_LMWQ9o', title: 'Filtro Solar - Parte 2', minutes: 24 },
+  { id: '9g05r7jNLsk', title: 'Osteoporose', minutes: 54 },
+  { id: '-MgTbfyZifA', title: 'Não se esqueça do filtro solar!', minutes: 17 },
+  { id: '178Ot4p-OwY', title: 'Fatores protetores aos adolescentes', minutes: 15 },
 ];
 
 const VIDEO_ITEMS: ChecklistItem[] = [
@@ -65,37 +162,12 @@ const VIDEO_ITEMS: ChecklistItem[] = [
 ];
 
 export default function SunScreen() {
-  const { t } = useI18n();
-  const date = useDateParam();
-  const [minutes, setMinutes] = useStoredNumber(dailyKey('sun_mins', date));
-
   return (
     <ChecklistScreen
       section="sun"
       hintKeys={HINT_KEYS}
       hintVariant="translucent"
-      sectionTitleKey="videos_title"
-      habits={false}
       items={VIDEO_ITEMS}
-      header={
-        <CounterCard
-          color={COLOR}
-          icon="wb-sunny"
-          title={t('sun_exposure_label')}
-          value={minutes}
-          goal={GOAL_MINUTES}
-          unit="min"
-          onMinus={() => {
-            if (minutes < STEP) return;
-            tapFeedback();
-            setMinutes(minutes - STEP);
-          }}
-          onPlus={() => {
-            tapFeedback();
-            setMinutes(Math.min(MAX_MINUTES, minutes + STEP));
-          }}
-        />
-      }
     />
   );
 }

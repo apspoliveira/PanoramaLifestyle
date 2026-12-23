@@ -86,6 +86,9 @@ function useStored<T>(
 
 export const useStoredBool = (key: string) => useStored(key, false, getBool, setBool);
 
+export const useStoredString = (key: string) =>
+  useStored(key, '', async (k) => (await getString(k)) ?? '', setString);
+
 export const useStoredNumber = (key: string) =>
   useStored(key, 0, (k) => getNumber(k, 0), setNumber);
 

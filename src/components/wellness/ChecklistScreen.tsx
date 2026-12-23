@@ -1,21 +1,23 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, usePathname } from 'expo-router';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
-import { useTickAnimation } from '@/components/ui/useTickAnimation';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useHabitStates } from '@/hooks/useHabits';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { recordRecent, videoHref, type RecentKind } from '@/services/recents';
+import { useStoredString } from '@/services/storage';
 import { Colors, sectionById, type SectionId } from '@/theme';
 import { Type } from '@/typography';
 import { onColor, readableOnWhite } from '@/utils/colors';
-import { successFeedback, tapFeedback } from '@/utils/haptics';
+import { successFeedback } from '@/utils/haptics';
 import { HealthTip, type HintVariant } from './HealthTip';
 import { VideoRow } from './VideoRow';
+
+const GREY = '#79747E';
 
 export interface ChecklistItem {
   /** Short name and icon for the category tab. */
@@ -26,8 +28,6 @@ export interface ChecklistItem {
   labelKey: StringKey;
   /** Shown with the most specific videos first. */
   videos: ChecklistVideo[];
-  /** No daily tick for this item. */
-  noTick?: boolean;
 }
 
 export interface ChecklistVideo {
@@ -52,19 +52,16 @@ interface Props {
   section: SectionId;
   hintKeys: StringKey[];
   hintVariant: HintVariant;
-  sectionTitleKey: StringKey;
   items: ChecklistItem[];
   /** Workout/Temperance use the dark navy "pro max" look. */
   dark?: boolean;
   header?: ReactNode;
-  /** Daily ticks on the tabs. Off where the screen has its own log (exercise, sunlight). */
-  habits?: boolean;
   /** Shown after the last item. */
   footer?: ReactNode;
 }
 
 /** Shared layout of the topic screens: one card with a tab per item and that item's videos side by side. */
-export function ChecklistScreen({ section, hintKeys, hintVariant, sectionTitleKey, items, dark = false, header, habits = true, footer }: Props) {
+export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = false, header, footer }: Props) {
   const { t } = useI18n();
   const date = useDateParam();
   const color = sectionById(section).color;
@@ -76,21 +73,28 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, sectionTitleKe
   // The calendar returns to `/<section>`, which does not exist for the talks-only screens.
   const calendarSection = pathname.startsWith('/talks') ? undefined : section;
 
+  // The last tab is remembered. The key must not use `pathname`, which changes while this screen stays mounted.
+  const [savedTab, setSavedTab] = useStoredString(`last_tab_${items[0].prefix}`);
   // "Continue watching" opens the tab that holds the video.
   const [tab, setTab] = useState(() => items.find((item) => item.videos.some((v) => v.id === wantedVideo))?.prefix);
-  const current = items.find((item) => item.prefix === tab) ?? items[0];
+  const current = items.find((item) => item.prefix === (tab ?? savedTab)) ?? items[0];
 
   const states = useHabitStates(items, date);
   const ticks = items.map((item, index) => {
     const [done, setDone] = states[index];
-    return habits && !item.noTick ? { done, setDone } : undefined;
+    return { done, setDone };
   });
-  const total = ticks.filter(Boolean).length;
-  const count = ticks.filter((tick) => tick?.done).length;
-  // A single tick does not need a count or a progress bar.
-  const progress = total > 1;
-  const currentTick = ticks[items.indexOf(current)];
+  const total = ticks.length;
+  const count = ticks.filter((tick) => tick.done).length;
   const ink = readableOnWhite(color);
+  const currentTick = ticks[items.indexOf(current)];
+
+  // A habit is ticked by watching one of its videos, never by hand.
+  const completeCurrent = () => {
+    if (currentTick.done) return;
+    successFeedback();
+    currentTick.setDone(true);
+  };
 
   const remember = (videoId: string, videoTitle?: string) =>
     recordRecent({
@@ -108,7 +112,7 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, sectionTitleKe
         <DayBar date={date} color={color} calendarSection={calendarSection} />
         {header}
         <SectionTitle color={dark ? Colors.textMiddle : undefined}>
-          {progress ? `${t('habits_title')} · ${t('habits_count', count, total)}` : t(habits ? 'videos_title' : sectionTitleKey)}
+          {`${t('habits_title')} · ${t('habits_count', count, total)}`}
         </SectionTitle>
         <VideoRow
           key={`${current.prefix}:${wantedVideo ?? ''}`}
@@ -117,31 +121,35 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, sectionTitleKe
           color={color}
           wantedId={wantedVideo}
           onPlay={(video) => remember(video.id, video.title)}
-          action={currentTick && <DoneButton checked={currentTick.done} onToggle={currentTick.setDone} color={color} label={t(current.labelKey)} />}
+          onWatched={completeCurrent}
           tabs={
             <>
-              {progress && (
-                <View style={styles.track}>
-                  <View style={[styles.fill, { backgroundColor: color, width: `${(count / total) * 100}%` }]} />
-                </View>
-              )}
+              <View style={styles.track}>
+                <View style={[styles.fill, { backgroundColor: color, width: `${(count / total) * 100}%` }]} />
+              </View>
               <View role="tablist" style={styles.tabs}>
                 {items.map((item, index) => {
                   const selected = item.prefix === current.prefix;
-                  const done = !!ticks[index]?.done;
+                  const tick = ticks[index];
+                  // Grey until a video of this item has been watched today.
+                  const pending = !tick.done;
                   return (
                     <Pressable
                       key={item.prefix}
                       role="tab"
                       aria-selected={selected}
-                      aria-label={done ? `${t(item.tabKey)}. ${t('habit_done')}` : t(item.tabKey)}
-                      onPress={() => setTab(item.prefix)}
-                      style={({ pressed }) => [styles.tab, selected && { backgroundColor: `${color}1F`, borderColor: color }, pressed && { opacity: 0.7 }]}>
-                      <View>
-                        <MaterialIcons name={item.icon} size={24} color={color} />
-                        {done && <MaterialIcons name="check-circle" size={16} color={ink} style={styles.badge} />}
-                      </View>
-                      <Text style={[styles.tabText, selected && { color: ink }]}>{t(item.tabKey)}</Text>
+                      aria-label={tick.done ? `${t(item.tabKey)}. ${t('habit_done')}` : t(item.tabKey)}
+                      onPress={() => {
+                        setTab(item.prefix);
+                        setSavedTab(item.prefix);
+                      }}
+                      style={({ pressed }) => [
+                        styles.tab,
+                        selected && { backgroundColor: pending ? '#F1F0F2' : `${color}1F`, borderColor: pending ? GREY : color },
+                        pressed && { opacity: 0.7 },
+                      ]}>
+                      <MaterialIcons name={item.icon} size={24} color={pending ? GREY : color} />
+                      <Text style={[styles.tabText, selected && { color: ink }, !pending && { color: ink }, pending && { color: GREY }]}>{t(item.tabKey)}</Text>
                     </Pressable>
                   );
                 })}
@@ -149,7 +157,7 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, sectionTitleKe
             </>
           }
         />
-        {progress && count === total && (
+        {count === total && (
           <View style={styles.allDone} role="status" aria-live="polite">
             <MaterialIcons name="celebration" size={22} color={onColor(dark ? Colors.darkNavyBg : color)} />
             <Text style={[styles.allDoneText, { color: onColor(dark ? Colors.darkNavyBg : color) }]}>{t('habits_all_done')}</Text>
@@ -162,42 +170,12 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, sectionTitleKe
   );
 }
 
-function DoneButton({ checked, onToggle, color, label }: { checked: boolean; onToggle: (next: boolean) => void; color: string; label: string }) {
-  const { t } = useI18n();
-  const { scale, ringStyle } = useTickAnimation(checked);
-  const ink = checked ? onColor(color) : readableOnWhite(color);
-  return (
-    <Pressable
-      role="checkbox"
-      aria-checked={checked}
-      aria-label={label}
-      onPress={() => {
-        if (checked) tapFeedback();
-        else successFeedback();
-        onToggle(!checked);
-      }}
-      style={({ pressed }) => [styles.done, { borderColor: color }, checked && { backgroundColor: color }, pressed && { opacity: 0.7 }]}>
-      <View>
-        <Animated.View pointerEvents="none" style={[styles.ring, { borderColor: ink }, ringStyle]} />
-        <Animated.View style={{ transform: [{ scale }] }}>
-          <MaterialIcons name={checked ? 'check-circle' : 'radio-button-unchecked'} size={24} color={ink} />
-        </Animated.View>
-      </View>
-      <Text style={[styles.doneText, { color: ink }]}>{t(checked ? 'habit_done' : 'habit_mark')}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: 6 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56, paddingVertical: 6, borderRadius: 14, borderWidth: 1.5, borderColor: 'rgba(0, 0, 0, 0.1)' },
   tabText: { ...Type.micro, color: '#49454F', textAlign: 'center' },
   track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(0, 0, 0, 0.08)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 3 },
-  badge: { position: 'absolute', right: -11, top: -5, backgroundColor: '#FFFFFF', borderRadius: 8 },
-  done: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderWidth: 1.5, borderRadius: 24, paddingHorizontal: 16 },
-  doneText: { ...Type.bodyStrong },
-  ring: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, borderWidth: 2 },
   allDone: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: -4, marginBottom: 20, paddingHorizontal: 4 },
   allDoneText: { ...Type.bodyStrong, flex: 1 },
 });

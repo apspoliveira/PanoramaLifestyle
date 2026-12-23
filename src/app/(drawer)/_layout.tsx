@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect } from 'react';
-import { Redirect, usePathname } from 'expo-router';
+import { Redirect, router, usePathname } from 'expo-router';
 import {
   TabList,
   Tabs,
@@ -12,7 +12,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NotificationTapHandler } from '@/components/notifications/NotificationTapHandler';
-import { TalksBackButton } from '@/components/navigation/TalksBackButton';
+import { BackButton } from '@/components/navigation/BackButton';
 import { useI18n } from '@/i18n';
 import { useProfile } from '@/services/profile';
 import { Colors, SECTIONS, type SectionId } from '@/theme';
@@ -135,12 +135,13 @@ export default function DrawerLayout() {
       {!isHome && (
         <SafeAreaView edges={['top']} style={styles.header}>
           <View style={styles.headerContent}>
-            {isTalkDetail ? <TalksBackButton /> : <View style={styles.headerSpacer} />}
+            {isTalkDetail || router.canGoBack() ? <BackButton fallback={isTalkDetail ? '/talks' : '/home'} /> : <View style={styles.headerSpacer} />}
             <Text style={styles.headerTitle}>{titleKey ? t(titleKey) : ''}</Text>
           </View>
         </SafeAreaView>
       )}
-      <Tabs style={styles.tabs}>
+      {/* "history": back (arrow, Android button, browser) walks the screens already visited. */}
+      <Tabs style={styles.tabs} options={{ backBehavior: 'history' }}>
         <TabSlot style={styles.slot} />
         <TabList style={[styles.tabList, { bottom: Math.max(insets.bottom, 16) }]}>
           {TABS.map((tab) => (

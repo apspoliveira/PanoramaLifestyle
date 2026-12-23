@@ -26,8 +26,8 @@ export function VideoRow({
   portrait = false,
   wantedId,
   onPlay,
+  onWatched,
   tabs,
-  action,
 }: {
   title: string;
   videos: ChecklistVideo[];
@@ -36,10 +36,10 @@ export function VideoRow({
   /** Video to open straight away ("continue watching"). */
   wantedId?: string;
   onPlay?: (video: ChecklistVideo) => void;
+  /** Called after 30 seconds of actual playback of one of these videos. */
+  onWatched?: () => void;
   /** Category switcher, shown at the top of the card. */
   tabs?: ReactNode;
-  /** Shown under the heading, e.g. the "done today" button. */
-  action?: ReactNode;
 }) {
   const { t } = useI18n();
   const watched = useWatched();
@@ -75,12 +75,19 @@ export function VideoRow({
         <Arrow icon="chevron-right" label={t('video_page_next')} color={color} onPress={() => move(1)} />
       </View>
 
-      {action}
-
       {playing && (
         <View style={styles.player}>
           <View style={tall ? { width: TALL.width } : styles.wide}>
-            <YouTubeEmbed key={playing.id} videoId={playing.id} height={tall ? TALL.height : undefined} autoplay onWatched={() => watched.mark(playing.id)} />
+            <YouTubeEmbed
+              key={playing.id}
+              videoId={playing.id}
+              height={tall ? TALL.height : undefined}
+              autoplay
+              onWatched={() => {
+                watched.mark(playing.id);
+                onWatched?.();
+              }}
+            />
             <Text style={styles.title}>{cleanVideoTitle(playing.title ?? '')}</Text>
             <View style={styles.actions}>
               <Action icon="close" label={t('video_close')} color={color} onPress={() => setPlayingId(undefined)} />

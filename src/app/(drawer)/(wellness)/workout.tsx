@@ -1,4 +1,3 @@
-import { WorkoutSummary } from '@/components/wellness/WorkoutTracker';
 import { ChecklistScreen, type ChecklistItem } from '@/components/wellness/ChecklistScreen';
 import { cardioVideos, flexibilityVideos, infoVideos, lightVideos, shortVideos, strengthVideos } from '@/data/workoutVideos';
 import { VideoRow } from '@/components/wellness/VideoRow';
@@ -67,16 +66,13 @@ export default function WorkoutScreen() {
   return (
     <ChecklistScreen
       section="workout"
-      habits={false}
       header={
         <>
-          <WorkoutSummary />
           <ShortVideosRow />
         </>
       }
       hintKeys={hintKeys}
       hintVariant="light"
-      sectionTitleKey="videos_title"
       items={checklistItems}
     />
   );
