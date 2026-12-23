@@ -1,4 +1,7 @@
 export const pt = {
+  "workout_today_title": "TREINO DE HOJE",
+  "workout_all_title": "Todos os vídeos",
+  "workout_all_hint": "Por tipo: força, caminhar, alongar e leve",
   "workout_cardio_exercise": "CAMINHAR OU MEXER-SE",
   "workout_flexibility_stretching": "ALONGAR O CORPO",
   "workout_light_activity": "EXERCÍCIO LEVE NO DIA A DIA",
@@ -18,6 +21,9 @@ export const pt = {
 };
 
 export const en = {
+  "workout_today_title": "TODAY’S WORKOUT",
+  "workout_all_title": "All videos",
+  "workout_all_hint": "By kind: strength, walking, stretching and light",
   "workout_cardio_exercise": "WALK OR MOVE",
   "workout_flexibility_stretching": "STRETCH",
   "workout_light_activity": "LIGHT EVERYDAY ACTIVITY",

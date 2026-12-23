@@ -1,2 +1,7 @@
-// Exercise pillar opened from the talks hub: the same screen and videos as the Exercício tab.
-export { default } from './workout';
+import { ChecklistScreen } from '@/components/wellness/ChecklistScreen';
+import { WORKOUT_HINTS, WORKOUT_ITEMS } from '@/data/workoutItems';
+
+/** Exercise as a talks topic: the four habits and all their videos, like the other topics. */
+export default function TalksWorkoutScreen() {
+  return <ChecklistScreen section="workout" hintKeys={WORKOUT_HINTS} hintVariant="light" items={WORKOUT_ITEMS} />;
+}

@@ -18,7 +18,7 @@ const DAYS = 7;
 /** The themes with daily habits, in the order shown, and the screen where each one's videos are. */
 const THEMES: { id: SectionId; href: Href }[] = [
   { id: 'nutrition', href: '/talks-nutrition' },
-  { id: 'workout', href: '/workout' },
+  { id: 'workout', href: '/talks-workout' },
   { id: 'water', href: '/water' },
   { id: 'sun', href: '/sun' },
   { id: 'air', href: '/air' },
