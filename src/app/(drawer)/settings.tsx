@@ -53,17 +53,20 @@ export default function SettingsScreen() {
   const [baseline, setBaseline] = useState<string | null>(null);
 
   // Fill the form once the stored profile/language are available (the screen can open before they load).
-  useEffect(() => {
-    if (!loaded) return;
+  // Adjusted while rendering rather than in an effect, so the empty form is never painted first.
+  if (loaded && !ready.profile) {
     setName(profile.name);
     setAge(profile.age ? String(profile.age) : '');
     setWeight(profile.weight ? String(profile.weight) : '');
     setHeight(profile.height ? String(profile.height) : '');
     setReady((current) => ({ ...current, profile: true }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded]);
+  }
 
-  useEffect(() => setSelectedLanguage(language), [language]);
+  const [seenLanguage, setSeenLanguage] = useState(language);
+  if (seenLanguage !== language) {
+    setSeenLanguage(language);
+    setSelectedLanguage(language);
+  }
 
   useEffect(() => {
     Promise.all(REMINDERS.map((r) => getBool(r.prefKey))).then((values) =>
@@ -127,9 +130,7 @@ export default function SettingsScreen() {
   const snapshot = JSON.stringify({ name, age, weight, height, selectedLanguage, reminders, times });
   const dirty = baseline !== null && snapshot !== baseline;
   // Remember the loaded state once, so unsaved changes can be told from the untouched form.
-  useEffect(() => {
-    if (ready.profile && ready.reminders && baseline === null) setBaseline(snapshot);
-  }, [ready, baseline, snapshot]);
+  if (ready.profile && ready.reminders && baseline === null) setBaseline(snapshot);
   const activeCount = REMINDERS.filter((r) => reminders[r.prefKey]).length;
   const facts = [
     age.trim() ? t('settings_years', Number(age) || 0) : '',

@@ -52,7 +52,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.cjs\" \"*.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.cjs\" \"*.json\"",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --ignoreConfig --target ES2020 --module commonjs --moduleResolution node --ignoreDeprecations 6.0 --resolveJsonModule --esModuleInterop --skipLibCheck --outDir node_modules/.cache/nutrition-tests src/features/nutrition/data/recipes.ts && node --test tests/recipeDomain.test.cjs",
+    "test": "tsc --ignoreConfig --target ES2020 --module commonjs --moduleResolution node --ignoreDeprecations 6.0 --resolveJsonModule --esModuleInterop --skipLibCheck --outDir node_modules/.cache/nutrition-tests src/features/nutrition/data/recipes.ts src/features/nutrition/data/recipeSearch.ts && node --test tests/recipeDomain.test.cjs tests/recipeSearch.test.cjs",
     "generate:meal-images": "node --env-file-if-exists=.env.local scripts/generate-meal-images.mjs",
     "build:image-prompts": "node scripts/build-image-prompts.js",
     "midjourney:assist": "node scripts/midjourney-assist.mjs",

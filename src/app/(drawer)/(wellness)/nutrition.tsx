@@ -103,6 +103,20 @@ export default function NutritionScreen() {
           })}
         </View>
 
+        <Card padding={0} style={styles.summary}>
+          <Pressable
+            role="link"
+            onPress={() => router.push('/recipes')}
+            style={({ pressed }) => [styles.summaryRow, pressed && { opacity: 0.7 }]}>
+            <MaterialIcons name="search" size={24} color="#49454F" />
+            <View style={styles.summaryText}>
+              <Text style={styles.summaryValue}>{t('recipes_title')}</Text>
+              <Text style={styles.summaryLabel}>{t('recipes_hint')}</Text>
+            </View>
+            <MaterialIcons name="chevron-right" size={24} color="#79747E" />
+          </Pressable>
+        </Card>
+
         <HealthTip hintKeys={HINTS} section="nutrition" variant="light" color={COLOR} />
       </View>
     </ScreenScroll>

@@ -1,4 +1,14 @@
 export const pt = {
+  "recipes_title": "Todas as receitas",
+  "recipes_hint": "Pesquisar e guardar favoritas",
+  "recipes_search": "Nome ou ingrediente",
+  "recipes_clear_search": "Apagar pesquisa",
+  "recipes_all": "Todas",
+  "recipes_favorites": "Favoritas",
+  "recipes_empty": "Nenhuma receita encontrada.",
+  "recipes_empty_favorites": "Ainda não tens favoritas. Toca no coração de uma receita para a guardar.",
+  "favorite_add": "Juntar às favoritas",
+  "favorite_remove": "Tirar das favoritas",
   "nutrition_breakfast": "Pequeno-almoço:",
   "nutrition_breakfast_desc": "Comece o seu dia com energia. Esta refeição segue princípios nutricionais ideais.",
   "nutrition_breakfast_title": "PEQUENO-ALMOÇO DO DIA",
@@ -28,6 +38,16 @@ export const pt = {
 };
 
 export const en = {
+  "recipes_title": "All recipes",
+  "recipes_hint": "Search and save favourites",
+  "recipes_search": "Name or ingredient",
+  "recipes_clear_search": "Clear search",
+  "recipes_all": "All",
+  "recipes_favorites": "Favourites",
+  "recipes_empty": "No recipes found.",
+  "recipes_empty_favorites": "No favourites yet. Tap the heart on a recipe to save it.",
+  "favorite_add": "Add to favourites",
+  "favorite_remove": "Remove from favourites",
   "nutrition_breakfast": "Breakfast:",
   "nutrition_breakfast_desc": "Start your day with energy. This meal follows optimal nutrition principles.",
   "nutrition_breakfast_title": "BREAKFAST OF THE DAY",

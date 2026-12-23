@@ -8,8 +8,8 @@ const useNativeDriver = Platform.OS !== 'web';
  * Nothing moves on first render or when the box is cleared, and not at all with Reduce Motion.
  */
 export function useTickAnimation(checked: boolean) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const ring = useRef(new Animated.Value(0)).current;
+  const [scale] = useState(() => new Animated.Value(1));
+  const [ring] = useState(() => new Animated.Value(0));
   const first = useRef(true);
   const previous = useRef(checked);
   const [reduceMotion, setReduceMotion] = useState(false);

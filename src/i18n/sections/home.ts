@@ -1,9 +1,11 @@
 export const pt = {
+  "home_clear": "Limpar",
+  "home_clear_confirm": "Apagar tudo?",
   "home_all": "Tudo",
   "home_today_title": "Hoje",
-  "today_none": "Ainda sem hábitos hoje",
-  "today_one": "1 hábito feito hoje",
-  "today_many": "%1$s hábitos feitos hoje",
+  "today_progress": "%1$s de %2$s hábitos feitos",
+  "today_how": "Vê pelo menos 30 segundos de um vídeo e o hábito fica marcado. Toca num tema para começar.",
+  "week_title": "Últimos 7 dias",
   "week_days": "Dom,Seg,Ter,Qua,Qui,Sex,Sáb",
   "week_streak": "%1$s dias seguidos com hábitos",
   "home_close": "Fechar",
@@ -25,11 +27,13 @@ export const pt = {
 };
 
 export const en = {
+  "home_clear": "Clear",
+  "home_clear_confirm": "Delete all?",
   "home_all": "All",
   "home_today_title": "Today",
-  "today_none": "No habits yet today",
-  "today_one": "1 habit done today",
-  "today_many": "%1$s habits done today",
+  "today_progress": "%1$s of %2$s habits done",
+  "today_how": "Watch at least 30 seconds of a video and the habit is marked. Tap a theme to start.",
+  "week_title": "Last 7 days",
   "week_days": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
   "week_streak": "%1$s days in a row with habits",
   "home_close": "Close",

@@ -4,7 +4,6 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OutlinedInput } from '@/components/forms/OutlinedInput';
-import { useToast } from '@/components/feedback/Toast';
 import { Card, PrimaryButton } from '@/components/ui';
 import { useI18n, type Language } from '@/i18n';
 import { useProfile } from '@/services/profile';

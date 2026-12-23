@@ -54,13 +54,14 @@ function useStored<T>(
   read: (key: string) => Promise<T>,
   write: (key: string, value: T) => Promise<void>,
 ) {
-  const [value, setValue] = useState<T>(initial);
+  // The value remembers which key it belongs to, so a new key shows `initial` until it is read.
+  const [stored, setStored] = useState({ key, value: initial });
+  const value = stored.key === key ? stored.value : initial;
 
   useEffect(() => {
     let active = true;
-    setValue(initial);
-    read(key).then((v) => active && setValue(v));
-    const listener = (next: unknown) => setValue(next as T);
+    read(key).then((v) => active && setStored({ key, value: v }));
+    const listener = (next: unknown) => setStored({ key, value: next as T });
     const set = listeners.get(key) ?? new Set();
     set.add(listener);
     listeners.set(key, set);
@@ -74,7 +75,7 @@ function useStored<T>(
 
   const update = useCallback(
     (next: T) => {
-      setValue(next);
+      setStored({ key, value: next });
       listeners.get(key)?.forEach((listener) => listener(next));
       write(key, next);
     },

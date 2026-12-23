@@ -13,7 +13,7 @@ const ToastContext = createContext<(message: string) => void>(() => {});
 /** Lightweight replacement for Android's Toast.makeText(...).show(). */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const insets = useSafeAreaInsets();
 

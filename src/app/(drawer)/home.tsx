@@ -21,7 +21,7 @@ import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { cleanVideoTitle, relativeDay } from '@/utils/titles';
 import { useProfile } from '@/services/profile';
-import { useRecents, type RecentItem, type RecentKind } from '@/services/recents';
+import { clearRecents, useRecents, type RecentItem, type RecentKind } from '@/services/recents';
 import { Colors } from '@/theme';
 import { Type } from '@/typography';
 
@@ -60,6 +60,8 @@ export default function HomeScreen() {
   const [notifications, setNotifications] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [width, setWidth] = useState(0);
+  // Clearing can't be undone, so the first press only asks for confirmation.
+  const [confirmingClear, setConfirmingClear] = useState(false);
   const twoColumns = width >= 560;
   const dateLabel = (item: RecentItem) =>
     relativeDay(item.viewedAt, language, { today: t('nutrition_today'), yesterday: t('date_yesterday') });
@@ -71,6 +73,11 @@ export default function HomeScreen() {
   // "All" mixes the three kinds by recency; each other filter lists only its own kind.
   const pool = filter === 'all' ? Object.values(recents).flat() : recents[filter];
   const shown = [...pool].sort((a, b) => b.viewedAt - a.viewedAt).slice(0, MAX_RECENT);
+  const hasHistory = Object.values(recents).some((items) => items.length > 0);
+  const pressClear = () => {
+    if (confirmingClear) clearRecents();
+    setConfirmingClear(!confirmingClear);
+  };
   const emptySection = filter === 'all' ? HOME_SECTIONS[0] : sectionOf(filter);
 
   return (
@@ -93,11 +100,14 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          <WeekSummary titleColor={palette.ink} />
-
-          <HealthTip hintKeys={HINTS} extraTips={ALL_PRINCIPLE_TIPS} variant="light" color={Colors.home} compact />
-
-          <SectionTitle color={palette.ink}>{t('home_resume')}</SectionTitle>
+          <View style={styles.resumeHead}>
+            <SectionTitle color={palette.ink}>{t('home_resume')}</SectionTitle>
+            {hasHistory && (
+              <Pressable role="button" onPress={pressClear} style={styles.clear}>
+                <Text style={styles.clearText}>{t(confirmingClear ? 'home_clear_confirm' : 'home_clear')}</Text>
+              </Pressable>
+            )}
+          </View>
           <View role="tablist" style={styles.filters}>
             {FILTERS.map((option) => {
               const selected = filter === option.id;
@@ -106,7 +116,10 @@ export default function HomeScreen() {
                   key={option.id}
                   role="tab"
                   aria-selected={selected}
-                  onPress={() => setFilter(option.id)}
+                  onPress={() => {
+                    setFilter(option.id);
+                    setConfirmingClear(false);
+                  }}
                   style={[styles.filter, selected && styles.filterSelected]}>
                   <Text style={[styles.filterText, selected && styles.filterTextSelected]}>{t(option.labelKey)}</Text>
                 </Pressable>
@@ -134,6 +147,10 @@ export default function HomeScreen() {
               )}
             </View>
           )}
+
+          <WeekSummary titleColor={palette.ink} />
+
+          <HealthTip hintKeys={HINTS} extraTips={ALL_PRINCIPLE_TIPS} variant="light" color={Colors.home} compact />
         </View>
 
         <Modal
@@ -227,6 +244,10 @@ const styles = StyleSheet.create({
   filterSelected: { backgroundColor: palette.ink, borderColor: palette.ink },
   filterText: { ...Type.label, color: palette.ink },
   filterTextSelected: { color: palette.white },
+  resumeHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
+  // A 44px touch target that takes no more height than the title beside it.
+  clear: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, marginTop: -14, marginBottom: -2 },
+  clearText: { ...Type.label, color: palette.ink, textDecorationLine: 'underline' },
   resume: { marginBottom: 16 },
   columns: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   column: { flex: 1 },

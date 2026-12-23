@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { getString, setString } from '@/services/storage';
 import { SECTIONS, type SectionId } from '@/theme';
@@ -34,6 +34,16 @@ export function sectionOfHref(href: string): SectionId | undefined {
 }
 const storageKey = (kind: RecentKind) => `recent_${kind}`;
 
+/** Screens already showing a list, told when the history is cleared. */
+const clearListeners = new Set<() => void>();
+
+/** Forgets everything opened before, of every kind. */
+export async function clearRecents(): Promise<void> {
+  const kinds: RecentKind[] = ['talk', 'nutrition', 'workout'];
+  await Promise.all(kinds.map((kind) => setString(storageKey(kind), '[]')));
+  clearListeners.forEach((listener) => listener());
+}
+
 export async function loadRecents(kind: RecentKind): Promise<RecentItem[]> {
   const raw = await getString(storageKey(kind));
   if (!raw) return [];
@@ -58,6 +68,14 @@ export async function recordRecent(item: Omit<RecentItem, 'viewedAt'>): Promise<
 /** Most recently viewed items of a kind, reloaded every time the screen regains focus. */
 export function useRecents(kind: RecentKind): RecentItem[] {
   const [items, setItems] = useState<RecentItem[]>([]);
+
+  useEffect(() => {
+    const listener = () => setItems([]);
+    clearListeners.add(listener);
+    return () => {
+      clearListeners.delete(listener);
+    };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {

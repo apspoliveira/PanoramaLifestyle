@@ -44,6 +44,7 @@ export default function RootLayout() {
                 <Stack.Screen name="setup" />
                 <Stack.Screen name="(drawer)" />
                 <Stack.Screen name="recipe/[id]" options={{ headerShown: true }} />
+                <Stack.Screen name="recipes" options={{ headerShown: true }} />
                 <Stack.Screen name="calendar" options={{ headerShown: true }} />
               </Stack>
             </ToastProvider>

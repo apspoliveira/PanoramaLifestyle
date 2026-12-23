@@ -197,6 +197,8 @@ const mealPlan = validateMealPlan(
   new Set(recipes.map((recipe) => recipe.id)),
 );
 
+export const allRecipes: readonly Recipe[] = recipes;
+
 export const recipeById = (id: string | undefined) => findRecipeById(recipes, id);
 
 export function planFor(date: Date): MealPlanDay | undefined {

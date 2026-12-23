@@ -1,10 +1,12 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { RecipeContent } from '@/features/nutrition/components/RecipeContent';
 import { mealImageFor } from '@/features/nutrition/data/mealMedia';
 import { recipeById } from '@/features/nutrition/data/recipes';
+import { useFavorites } from '@/features/nutrition/useFavorites';
 import { useI18n } from '@/i18n';
 import { recordRecent } from '@/services/recents';
 import { Colors } from '@/theme';
@@ -19,6 +21,8 @@ export default function RecipeScreen() {
   const recipeId = recipe?.id;
   const recipeTitle = recipe?.title;
   const category = t('nav_meal');
+  const [favorites, toggleFavorite] = useFavorites();
+  const favorite = recipeId !== undefined && favorites.includes(recipeId);
 
   useEffect(() => {
     if (!recipeId || !recipeTitle) return;
@@ -46,6 +50,17 @@ export default function RecipeScreen() {
           ),
           headerStyle: { backgroundColor: Colors.nutrition },
           headerTintColor: Colors.white,
+          headerRight: recipeId
+            ? () => (
+                <Pressable
+                  role="button"
+                  aria-label={t(favorite ? 'favorite_remove' : 'favorite_add')}
+                  onPress={() => toggleFavorite(recipeId)}
+                  style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                  <MaterialIcons name={favorite ? 'favorite' : 'favorite-border'} size={24} color={Colors.white} />
+                </Pressable>
+              )
+            : undefined,
         }}
       />
       {recipe ? (

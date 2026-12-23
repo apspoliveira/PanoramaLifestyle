@@ -63,8 +63,8 @@ export function HealthTip({ hintKeys, intervalMs = 5500, section, extraTips, com
   );
   // Start on a random tip so the first one isn't always the same.
   const [index, setIndex] = useState(() => Math.floor(Math.random() * tips.length));
-  const translateX = useRef(new Animated.Value(0)).current;
-  const opacity = useRef(new Animated.Value(1)).current;
+  const [translateX] = useState(() => new Animated.Value(0));
+  const [opacity] = useState(() => new Animated.Value(1));
   const width = useRef(320);
   const base = VARIANTS[variant];
   // The translucent card sits on the pillar colour; light colours (sun, water, amber) need dark text for AA contrast.
