@@ -1,5 +1,7 @@
 export const pt = {
   "workout_today_title": "TREINO DE HOJE",
+  "workout_swap": "Trocar vídeo",
+  "workout_swap_short": "Trocar",
   "workout_cardio_exercise": "EXERCÍCIO AERÓBICO",
   "workout_flexibility_stretching": "ALONGAR O CORPO",
   "workout_light_activity": "EXERCÍCIO LEVE NO DIA A DIA",
@@ -20,6 +22,8 @@ export const pt = {
 
 export const en = {
   "workout_today_title": "TODAY’S WORKOUT",
+  "workout_swap": "Change video",
+  "workout_swap_short": "Change",
   "workout_cardio_exercise": "AEROBIC EXERCISE",
   "workout_flexibility_stretching": "STRETCH",
   "workout_light_activity": "LIGHT EVERYDAY ACTIVITY",
