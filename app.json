@@ -43,6 +43,13 @@
       ],
       "expo-video"
     ],
-    "scheme": "newstart"
+    "scheme": "newstart",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f226ef0e-939a-4cf7-bbf5-3958ef2cfd1b"
+      }
+    },
+    "owner": "apspoliveira"
   }
 }
