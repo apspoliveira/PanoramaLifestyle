@@ -128,8 +128,13 @@ async function findExistingImages(recipes) {
     if (!allowedImageExtensions.has(extension)) continue;
 
     const id = path.basename(filename, path.extname(filename)).toUpperCase();
-    if (byId.has(id)) throw new Error(`Multiple image files match recipe id ${id}.`);
-    byId.set(id, filename);
+    // A fresh JPEG next to its converted WebP (scripts/convert-new-media.py) is not an error:
+    // the WebP wins. Any other duplicate is.
+    const previous = byId.get(id);
+    if (previous && ![previous, filename].every((name) => /\.(jpe?g|webp)$/i.test(name))) {
+      throw new Error(`Multiple image files match recipe id ${id}.`);
+    }
+    if (!previous || extension === '.webp') byId.set(id, filename);
   }
 
   return new Map(

@@ -28,6 +28,10 @@ Cloudflare currently documents 10,000 free Workers AI Neurons per day. FLUX imag
 
 4. Continue with `npm.cmd run generate:meal-images`. By default, each run generates at most 100 images. Each image uses 172.8 Neurons (measured), so the free daily allocation nominally covers about 57; the run stops with an HTTP 429 error when Cloudflare reports that the allocation is used up. The generator skips image files already present and updates the app registry after each successful image. Run it again after the quota resets to continue. You can change the batch size with `--limit`, but a larger batch may exceed the free allocation.
 
+The generator saves JPEG files. The repository stores recipe images as WebP and videos as H.264 CRF 30, so after each batch (and after downloading videos) run `.venv\Scripts\python.exe scripts/convert-new-media.py <backup-folder>`, then `npm.cmd run generate:meal-images -- --sync-only`. It converts only files git does not track yet and moves the originals to the backup folder, outside the repository.
+
+The generator saves JPEG files. The repository stores recipe images as WebP and videos as H.264 CRF 30, so after each batch (and after downloading videos) run `.venv\Scripts\python.exe scripts/convert-new-media.py <backup-folder>`, then `npm.cmd run generate:meal-images -- --sync-only`. It converts only files git does not track yet and moves the originals to the backup folder, outside the repository.
+
 To update the static registry from image files already present without calling the API, run:
 
 ```powershell
