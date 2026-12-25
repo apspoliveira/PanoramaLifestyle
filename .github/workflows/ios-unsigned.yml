@@ -1,0 +1,68 @@
+name: iOS unsigned IPA
+
+# Manual only: macOS runners are slow and (in private repositories) bill minutes at a 10x rate.
+# Produces an UNSIGNED .ipa to be signed and installed with Sideloadly or AltStore
+# using a free Apple ID (the app expires after 7 days and must be reinstalled).
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      CI: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          node --version
+
+      - name: Generate the native iOS project
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install
+
+      - name: Archive without code signing
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "Building $WORKSPACE, scheme $SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive | tail -n 60
+
+      - name: Package the .ipa
+        run: |
+          mkdir -p Payload
+          cp -R "$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app Payload/
+          zip -qry PanoramaLifestyle-unsigned.ipa Payload
+          ls -lh PanoramaLifestyle-unsigned.ipa
+
+      - name: Upload the .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: PanoramaLifestyle-unsigned-ipa
+          path: PanoramaLifestyle-unsigned.ipa
+          retention-days: 7
