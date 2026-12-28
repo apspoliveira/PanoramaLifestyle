@@ -1,18 +1,18 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { YouTubeEmbed } from '@/components/media/YouTubeEmbed';
 import { Card, DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
-import type { ChecklistItem, ChecklistVideo } from '@/components/wellness/ChecklistScreen';
+import type { ChecklistItem } from '@/components/wellness/ChecklistScreen';
 import { HealthTip } from '@/components/wellness/HealthTip';
 import { VideoPicker } from '@/components/wellness/VideoPicker';
 import { VideoRow } from '@/components/wellness/VideoRow';
-import { DAILY_WORKOUTS } from '@/data/workoutDaily';
 import { WORKOUT_HINTS, WORKOUT_ITEMS } from '@/data/workoutItems';
-import { longVideos, shortVideos } from '@/data/workoutVideos';
+import { groupOf, pickPrefix, planFor } from '@/data/workoutPlan';
+import { shortVideos } from '@/data/workoutVideos';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useHabitStates } from '@/hooks/useHabits';
 import { useWatched } from '@/hooks/useWatched';
@@ -22,21 +22,11 @@ import { dailyKey, useStoredString } from '@/services/storage';
 import { Colors, sectionById } from '@/theme';
 import { Type } from '@/typography';
 import { readableOnWhite } from '@/utils/colors';
-import { parseDate, today } from '@/utils/dates';
+import { today } from '@/utils/dates';
 import { successFeedback } from '@/utils/haptics';
 import { cleanVideoTitle } from '@/utils/titles';
 
 const COLOR = Colors.workout;
-
-/** The short exercises are filtered by the same four kinds as the plan: `workout_strength` → `strength`. */
-const groupOf = (item: ChecklistItem) => item.prefix.replace('workout_', '').replace('flexibility', 'stretch');
-
-/** The suggestion: a different video each day, the same one all day. */
-function videoOfDay(videos: ChecklistVideo[], date: string): ChecklistVideo {
-  const day = parseDate(date);
-  const number = Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000);
-  return videos[number % videos.length];
-}
 
 interface WorkoutRowProps {
   item: ChecklistItem;
@@ -55,16 +45,14 @@ function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay
   const { t } = useI18n();
   const [done, setDone] = state;
   // What was chosen from the list on this day; without a choice, the suggestion of the day.
-  const [pickedId, setPickedId] = useStoredString(dailyKey(`workout_pick_${item.prefix}`, date));
+  const [pickedId, setPickedId] = useStoredString(dailyKey(pickPrefix(item), date));
   const [picking, setPicking] = useState(false);
   const [pickedAway, setPickedAway] = useState<string>();
 
+  const { choices, video: planned } = planFor(item, date, pickedId);
   // "Continue watching" may point to a video that isn't today's: show it until another one is chosen.
-  const daily = DAILY_WORKOUTS[item.prefix].flatMap((id) => item.videos.filter((v) => v.id === id));
-  // What can be chosen: the suggestions first, then every other long video of this kind.
-  const choices = [...daily, ...longVideos.filter((v) => v.group === groupOf(item) && !daily.some((d) => d.id === v.id))];
   const wanted = wantedVideo === pickedAway ? undefined : choices.find((v) => v.id === wantedVideo);
-  const video = wanted ?? choices.find((v) => v.id === pickedId) ?? videoOfDay(daily, date);
+  const video = wanted ?? planned;
   const title = cleanVideoTitle(video.title ?? '');
   const playing = playingId === video.id;
   const seen = watched.has(video.id);
@@ -212,6 +200,21 @@ export default function WorkoutScreen() {
         ))}
       </Card>
 
+      {date === today() && doneCount < states.length && (
+        <Pressable
+          role="button"
+          onPress={() => {
+            setPlayingId(undefined);
+            router.push('/workout-session');
+          }}
+          style={({ pressed }) => [styles.start, pressed && { opacity: 0.8 }]}>
+          <MaterialIcons name="play-arrow" size={26} color={readableOnWhite(COLOR)} />
+          <Text style={[styles.startText, { color: readableOnWhite(COLOR) }]}>
+            {t(doneCount === 0 ? 'session_start' : 'session_resume')}
+          </Text>
+        </Pressable>
+      )}
+
       <VideoRow
         key={groupOf(currentGroup)}
         title={t('shorts_title')}
@@ -253,6 +256,8 @@ const styles = StyleSheet.create({
   filterSelected: { backgroundColor: readableOnWhite(COLOR) },
   filterText: { ...Type.label, color: readableOnWhite(COLOR) },
   plan: { marginBottom: 16 },
+  start: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 52, borderRadius: 26, backgroundColor: '#FFFFFF', marginBottom: 16 },
+  startText: { ...Type.bodyStrong },
   allDone: { ...Type.label, color: '#FFFFFF', marginHorizontal: 4, marginBottom: 10 },
   row: { paddingVertical: 10, paddingHorizontal: 6, marginHorizontal: -6, gap: 10 },
   rowDone: { backgroundColor: `${COLOR}14`, borderRadius: 12 },

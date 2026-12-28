@@ -21,7 +21,19 @@ export const pt = {
   "workout_hint_6": "Escolha uma atividade que lhe dê prazer para manter a motivação.",
   "workout_section": "HÁBITOS DE HOJE",
   "workout_strength_training": "EXERCÍCIOS DE FORÇA",
-  "workout_title": "Exercício"
+  "workout_title": "Exercício",
+  "session_start": "Começar treino",
+  "session_resume": "Continuar treino",
+  "session_leave": "Sair do treino",
+  "session_step": "%1$d de %2$d",
+  "session_next": "Seguinte",
+  "session_finish": "Terminar",
+  "session_up_next": "A seguir: %1$s",
+  "session_hint": "Fica feito ao fim de 30 segundos de vídeo",
+  "session_complete": "Treino concluído",
+  "session_over": "Treino terminado",
+  "session_count": "Fez %1$d de %2$d",
+  "session_back": "Voltar ao Exercício"
 };
 
 export const en = {
@@ -47,5 +59,17 @@ export const en = {
   "workout_hint_6": "Choose an activity you enjoy to stay motivated.",
   "workout_section": "TODAY'S HABITS",
   "workout_strength_training": "STRENGTH EXERCISES",
-  "workout_title": "Exercise"
+  "workout_title": "Exercise",
+  "session_start": "Start workout",
+  "session_resume": "Resume workout",
+  "session_leave": "Leave workout",
+  "session_step": "%1$d of %2$d",
+  "session_next": "Next",
+  "session_finish": "Finish",
+  "session_up_next": "Up next: %1$s",
+  "session_hint": "Marked as done after 30 seconds of video",
+  "session_complete": "Workout complete",
+  "session_over": "Workout finished",
+  "session_count": "You did %1$d of %2$d",
+  "session_back": "Back to Exercise"
 };
