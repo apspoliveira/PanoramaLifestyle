@@ -8,30 +8,34 @@ import { YouTubeEmbed } from '@/components/media/YouTubeEmbed';
 import { Card, DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
 import type { ChecklistItem, ChecklistVideo } from '@/components/wellness/ChecklistScreen';
 import { HealthTip } from '@/components/wellness/HealthTip';
+import { VideoPicker } from '@/components/wellness/VideoPicker';
 import { VideoRow } from '@/components/wellness/VideoRow';
 import { DAILY_WORKOUTS } from '@/data/workoutDaily';
 import { WORKOUT_HINTS, WORKOUT_ITEMS } from '@/data/workoutItems';
-import { shortVideos } from '@/data/workoutVideos';
+import { longVideos, shortVideos } from '@/data/workoutVideos';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useHabitStates } from '@/hooks/useHabits';
 import { useWatched } from '@/hooks/useWatched';
 import { useI18n } from '@/i18n';
 import { recordRecent, videoHref } from '@/services/recents';
-import { dailyKey, useStoredNumber } from '@/services/storage';
+import { dailyKey, useStoredString } from '@/services/storage';
 import { Colors, sectionById } from '@/theme';
 import { Type } from '@/typography';
 import { readableOnWhite } from '@/utils/colors';
-import { parseDate } from '@/utils/dates';
+import { parseDate, today } from '@/utils/dates';
 import { successFeedback } from '@/utils/haptics';
 import { cleanVideoTitle } from '@/utils/titles';
 
 const COLOR = Colors.workout;
 
-/** A different video each day, the same one all day. `swaps` moves on to the following ones. */
-function videoOfDay(videos: ChecklistVideo[], date: string, swaps: number): ChecklistVideo {
+/** The short exercises are filtered by the same four kinds as the plan: `workout_strength` → `strength`. */
+const groupOf = (item: ChecklistItem) => item.prefix.replace('workout_', '').replace('flexibility', 'stretch');
+
+/** The suggestion: a different video each day, the same one all day. */
+function videoOfDay(videos: ChecklistVideo[], date: string): ChecklistVideo {
   const day = parseDate(date);
   const number = Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000);
-  return videos[(number + swaps) % videos.length];
+  return videos[number % videos.length];
 }
 
 interface WorkoutRowProps {
@@ -39,25 +43,29 @@ interface WorkoutRowProps {
   date: string;
   state: readonly [boolean, (done: boolean) => void];
   wantedVideo?: string;
+  watched: { has: (id: string) => boolean };
   playingId?: string;
   onPlay: (id: string | undefined, title?: string) => void;
   onWatched: (id: string) => void;
   divided: boolean;
 }
 
-/** One kind of exercise: thumbnail, title and a button to get another video. The player opens in the row. */
-function WorkoutRow({ item, date, state, wantedVideo, playingId, onPlay, onWatched, divided }: WorkoutRowProps) {
+/** One kind of exercise: thumbnail, title and a button to choose another video. The player opens in the row. */
+function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay, onWatched, divided }: WorkoutRowProps) {
   const { t } = useI18n();
   const [done, setDone] = state;
-  const [swaps, setSwaps] = useStoredNumber(dailyKey(`workout_swap_${item.prefix}`, date));
-  const [swappedAway, setSwappedAway] = useState<string>();
+  // What was chosen from the list on this day; without a choice, the suggestion of the day.
+  const [pickedId, setPickedId] = useStoredString(dailyKey(`workout_pick_${item.prefix}`, date));
+  const [picking, setPicking] = useState(false);
+  const [pickedAway, setPickedAway] = useState<string>();
 
-  // "Continue watching" may point to a video that isn't today's: show it in its own kind until it is swapped.
-  const wanted = wantedVideo === swappedAway ? undefined : item.videos.find((v) => v.id === wantedVideo);
+  // "Continue watching" may point to a video that isn't today's: show it until another one is chosen.
+  const wanted = wantedVideo === pickedAway ? undefined : item.videos.find((v) => v.id === wantedVideo);
   const daily = DAILY_WORKOUTS[item.prefix].flatMap((id) => item.videos.filter((v) => v.id === id));
-  const video = wanted ?? videoOfDay(daily, date, swaps);
+  const video = wanted ?? item.videos.find((v) => v.id === pickedId) ?? videoOfDay(daily, date);
   const title = cleanVideoTitle(video.title ?? '');
   const playing = playingId === video.id;
+  const seen = watched.has(video.id);
   const play = () => onPlay(video.id, video.title ?? title);
 
   const info = (
@@ -65,7 +73,12 @@ function WorkoutRow({ item, date, state, wantedVideo, playingId, onPlay, onWatch
       <View style={styles.head}>
         <MaterialIcons name={item.icon} size={18} color={readableOnWhite(COLOR)} />
         <Text style={[styles.kind, { color: readableOnWhite(COLOR) }]}>{t(item.tabKey)}</Text>
-        {done && <MaterialIcons name="check-circle" size={18} color={readableOnWhite(COLOR)} aria-label={t('habit_done')} />}
+        {done && (
+          <View style={styles.done}>
+            <MaterialIcons name="check" size={14} color="#FFFFFF" />
+            <Text style={styles.doneText}>{t('workout_done')}</Text>
+          </View>
+        )}
       </View>
       <Text style={styles.title} numberOfLines={3}>
         {title}
@@ -74,23 +87,19 @@ function WorkoutRow({ item, date, state, wantedVideo, playingId, onPlay, onWatch
     </View>
   );
 
-  const swap = (
+  const choose = (
     <Pressable
       role="button"
-      aria-label={`${t('workout_swap')}: ${t(item.tabKey)}`}
-      onPress={() => {
-        setSwappedAway(wantedVideo);
-        setSwaps(swaps + 1);
-        if (playing) onPlay(undefined);
-      }}
-      style={({ pressed }) => [styles.swap, pressed && { opacity: 0.6 }]}>
-      <MaterialIcons name="autorenew" size={24} color={readableOnWhite(COLOR)} />
-      <Text style={[styles.swapLabel, { color: readableOnWhite(COLOR) }]}>{t('workout_swap_short')}</Text>
+      aria-label={`${t('workout_choose')}: ${t(item.tabKey)}`}
+      onPress={() => setPicking(true)}
+      style={({ pressed }) => [styles.choose, pressed && { opacity: 0.6 }]}>
+      <MaterialIcons name="format-list-bulleted" size={24} color={readableOnWhite(COLOR)} />
+      <Text style={[styles.chooseLabel, { color: readableOnWhite(COLOR) }]}>{t('workout_choose_short')}</Text>
     </Pressable>
   );
 
   return (
-    <View style={[styles.row, divided && styles.divided]}>
+    <View style={[styles.row, divided && styles.divided, done && styles.rowDone]}>
       {playing && (
         <YouTubeEmbed
           videoId={video.id}
@@ -107,21 +116,43 @@ function WorkoutRow({ item, date, state, wantedVideo, playingId, onPlay, onWatch
         {!playing && (
           <Pressable
             role="button"
-            aria-label={t('a11y_play_video_named', title)}
+            aria-label={`${t('a11y_play_video_named', title)}${seen ? `. ${t('video_seen')}` : ''}`}
             onPress={play}
             style={({ pressed }) => [styles.thumb, pressed && { opacity: 0.8 }]}>
             <Image source={{ uri: `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg` }} alt="" style={StyleSheet.absoluteFill} contentFit="cover" />
             <MaterialIcons name="play-circle-filled" size={32} color="#FFFFFF" />
+            {seen && (
+              <View style={styles.seen}>
+                <Text style={styles.doneText}>{t('video_seen')}</Text>
+              </View>
+            )}
           </Pressable>
         )}
         {info}
-        {swap}
+        {choose}
       </View>
+      {picking && (
+        <VideoPicker
+          title={t(item.labelKey)}
+          // The guided sessions of 5 to 15 minutes come first.
+          videos={[...daily, ...item.videos.filter((v) => !daily.includes(v))]}
+          selectedId={video.id}
+          watched={watched}
+          color={COLOR}
+          onClose={() => setPicking(false)}
+          onPick={(picked) => {
+            setPicking(false);
+            setPickedAway(wantedVideo);
+            setPickedId(picked.id);
+            onPlay(picked.id, picked.title);
+          }}
+        />
+      )}
     </View>
   );
 }
 
-/** The exercise page: today's workout, one video of each kind, then the short videos. */
+/** The exercise page: today's workout, one video of each kind, then short and long videos by kind. */
 export default function WorkoutScreen() {
   const { t } = useI18n();
   const date = useDateParam();
@@ -129,6 +160,14 @@ export default function WorkoutScreen() {
   const states = useHabitStates(WORKOUT_ITEMS, date);
   const watched = useWatched();
   const [playingId, setPlayingId] = useState(wantedVideo);
+  // The last filter is remembered; "Continue watching" opens the one that holds the video.
+  const [savedGroup, setSavedGroup] = useStoredString('last_tab_shorts');
+  const [group, setGroup] = useState<string | undefined>(() => {
+    const wanted = [...shortVideos, ...longVideos].find((v) => v.id === wantedVideo);
+    return wanted?.group;
+  });
+  const currentGroup = WORKOUT_ITEMS.find((item) => groupOf(item) === (group ?? savedGroup)) ?? WORKOUT_ITEMS[0];
+  const doneCount = states.filter(([done]) => done).length;
 
   const remember = (id: string, title: string) =>
     recordRecent({ id, kind: 'workout', title, category: t(sectionById('workout').labelKey), href: videoHref('/workout', id), categoryHref: '/workout' });
@@ -138,8 +177,13 @@ export default function WorkoutScreen() {
       <DayBar date={date} color={COLOR} calendarSection="workout" />
 
       <SectionTitle>
-        {`${t('workout_today_title')} · ${t('habits_count', states.filter(([done]) => done).length, states.length)}`}
+        {`${t(date === today() ? 'workout_today_title' : 'workout_day_title')} · ${t('habits_count', doneCount, states.length)}`}
       </SectionTitle>
+      {doneCount === states.length && (
+        <Text style={styles.allDone} aria-live="polite">
+          {t('workout_all_done')}
+        </Text>
+      )}
       <Card style={styles.plan}>
         {WORKOUT_ITEMS.map((item, index) => (
           <WorkoutRow
@@ -148,6 +192,7 @@ export default function WorkoutScreen() {
             date={date}
             state={states[index]}
             wantedVideo={wantedVideo}
+            watched={watched}
             playingId={playingId}
             onPlay={(id, title) => {
               setPlayingId(id);
@@ -159,14 +204,42 @@ export default function WorkoutScreen() {
         ))}
       </Card>
 
-      <VideoRow
-        title={t('shorts_title')}
-        videos={shortVideos}
-        color={COLOR}
-        wantedId={wantedVideo}
-        onPlay={(video) => remember(video.id, video.title ?? '')}
-        portrait
-      />
+      {/* One choice of kind for both rows of videos. */}
+      <Card style={styles.filterCard}>
+        <View role="tablist" style={styles.filters}>
+          {WORKOUT_ITEMS.map((item) => {
+            const key = groupOf(item);
+            const selected = item === currentGroup;
+            return (
+              <Pressable
+                key={key}
+                role="tab"
+                aria-selected={selected}
+                onPress={() => {
+                  setGroup(key);
+                  setSavedGroup(key);
+                }}
+                style={({ pressed }) => [styles.filter, selected && styles.filterSelected, pressed && { opacity: 0.7 }]}>
+                <Text style={[styles.filterText, selected && { color: '#FFFFFF' }]}>{t(item.tabKey)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
+      {[
+        { title: t('shorts_title'), videos: shortVideos },
+        { title: t('longs_title'), videos: longVideos },
+      ].map((row) => (
+        <VideoRow
+          key={`${row.title}:${groupOf(currentGroup)}`}
+          title={row.title}
+          videos={row.videos.filter((v) => v.group === groupOf(currentGroup))}
+          color={COLOR}
+          wantedId={wantedVideo}
+          onPlay={(video) => remember(video.id, video.title ?? '')}
+        />
+      ))}
 
       <HealthTip hintKeys={WORKOUT_HINTS} section="workout" variant="light" color={COLOR} />
     </ScreenScroll>
@@ -174,8 +247,18 @@ export default function WorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
+  filterCard: { marginBottom: 16 },
+  filters: { flexDirection: 'row', gap: 6 },
+  filter: { flex: 1, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `${COLOR}14` },
+  filterSelected: { backgroundColor: readableOnWhite(COLOR) },
+  filterText: { ...Type.label, color: readableOnWhite(COLOR) },
   plan: { marginBottom: 16 },
-  row: { paddingVertical: 10, gap: 10 },
+  allDone: { ...Type.label, color: '#FFFFFF', marginHorizontal: 4, marginBottom: 10 },
+  row: { paddingVertical: 10, paddingHorizontal: 6, marginHorizontal: -6, gap: 10 },
+  rowDone: { backgroundColor: `${COLOR}14`, borderRadius: 12 },
+  done: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: readableOnWhite(COLOR), borderRadius: 10, paddingHorizontal: 8 },
+  doneText: { ...Type.micro, color: '#FFFFFF' },
+  seen: { position: 'absolute', left: 4, bottom: 4, backgroundColor: 'rgba(0, 0, 0, 0.7)', borderRadius: 8, paddingHorizontal: 6 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#CAC4D0' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   thumb: { width: '28%', maxWidth: 160, aspectRatio: 16 / 9, borderRadius: 10, overflow: 'hidden', backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
@@ -184,6 +267,6 @@ const styles = StyleSheet.create({
   kind: { ...Type.bodyStrong, textTransform: 'uppercase' },
   title: { ...Type.label, color: '#1C1B1F' },
   minutes: { ...Type.caption, color: '#49454F' },
-  swap: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  swapLabel: { ...Type.caption },
+  choose: { minWidth: 52, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  chooseLabel: { ...Type.caption },
 });
