@@ -60,9 +60,11 @@ function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay
   const [pickedAway, setPickedAway] = useState<string>();
 
   // "Continue watching" may point to a video that isn't today's: show it until another one is chosen.
-  const wanted = wantedVideo === pickedAway ? undefined : item.videos.find((v) => v.id === wantedVideo);
   const daily = DAILY_WORKOUTS[item.prefix].flatMap((id) => item.videos.filter((v) => v.id === id));
-  const video = wanted ?? item.videos.find((v) => v.id === pickedId) ?? videoOfDay(daily, date);
+  // What can be chosen: the suggestions first, then every other long video of this kind.
+  const choices = [...daily, ...longVideos.filter((v) => v.group === groupOf(item) && !daily.some((d) => d.id === v.id))];
+  const wanted = wantedVideo === pickedAway ? undefined : choices.find((v) => v.id === wantedVideo);
+  const video = wanted ?? choices.find((v) => v.id === pickedId) ?? videoOfDay(daily, date);
   const title = cleanVideoTitle(video.title ?? '');
   const playing = playingId === video.id;
   const seen = watched.has(video.id);
@@ -90,11 +92,12 @@ function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay
   const choose = (
     <Pressable
       role="button"
-      aria-label={`${t('workout_choose')}: ${t(item.tabKey)}`}
+      aria-label={`${t('workout_choose')}: ${t(item.tabKey)}. ${t('workout_list_count', choices.length)}`}
       onPress={() => setPicking(true)}
       style={({ pressed }) => [styles.choose, pressed && { opacity: 0.6 }]}>
       <MaterialIcons name="format-list-bulleted" size={24} color={readableOnWhite(COLOR)} />
       <Text style={[styles.chooseLabel, { color: readableOnWhite(COLOR) }]}>{t('workout_choose_short')}</Text>
+      <Text style={styles.chooseCount}>{t('workout_list_count', choices.length)}</Text>
     </Pressable>
   );
 
@@ -111,6 +114,12 @@ function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay
             setDone(true);
           }}
         />
+      )}
+      {playing && (
+        <Pressable role="button" onPress={() => onPlay(undefined)} style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}>
+          <MaterialIcons name="close" size={18} color={readableOnWhite(COLOR)} />
+          <Text style={[styles.closeText, { color: readableOnWhite(COLOR) }]}>{t('video_close')}</Text>
+        </Pressable>
       )}
       <View style={styles.line}>
         {!playing && (
@@ -134,8 +143,7 @@ function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay
       {picking && (
         <VideoPicker
           title={t(item.labelKey)}
-          // The guided sessions of 5 to 15 minutes come first.
-          videos={[...daily, ...item.videos.filter((v) => !daily.includes(v))]}
+          videos={choices}
           selectedId={video.id}
           watched={watched}
           color={COLOR}
@@ -152,7 +160,7 @@ function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay
   );
 }
 
-/** The exercise page: today's workout, one video of each kind, then short and long videos by kind. */
+/** The exercise page: today's workout, one video of each kind, then the short videos. */
 export default function WorkoutScreen() {
   const { t } = useI18n();
   const date = useDateParam();
@@ -163,7 +171,7 @@ export default function WorkoutScreen() {
   // The last filter is remembered; "Continue watching" opens the one that holds the video.
   const [savedGroup, setSavedGroup] = useStoredString('last_tab_shorts');
   const [group, setGroup] = useState<string | undefined>(() => {
-    const wanted = [...shortVideos, ...longVideos].find((v) => v.id === wantedVideo);
+    const wanted = shortVideos.find((v) => v.id === wantedVideo);
     return wanted?.group;
   });
   const currentGroup = WORKOUT_ITEMS.find((item) => groupOf(item) === (group ?? savedGroup)) ?? WORKOUT_ITEMS[0];
@@ -204,42 +212,35 @@ export default function WorkoutScreen() {
         ))}
       </Card>
 
-      {/* One choice of kind for both rows of videos. */}
-      <Card style={styles.filterCard}>
-        <View role="tablist" style={styles.filters}>
-          {WORKOUT_ITEMS.map((item) => {
-            const key = groupOf(item);
-            const selected = item === currentGroup;
-            return (
-              <Pressable
-                key={key}
-                role="tab"
-                aria-selected={selected}
-                onPress={() => {
-                  setGroup(key);
-                  setSavedGroup(key);
-                }}
-                style={({ pressed }) => [styles.filter, selected && styles.filterSelected, pressed && { opacity: 0.7 }]}>
-                <Text style={[styles.filterText, selected && { color: '#FFFFFF' }]}>{t(item.tabKey)}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Card>
-
-      {[
-        { title: t('shorts_title'), videos: shortVideos },
-        { title: t('longs_title'), videos: longVideos },
-      ].map((row) => (
-        <VideoRow
-          key={`${row.title}:${groupOf(currentGroup)}`}
-          title={row.title}
-          videos={row.videos.filter((v) => v.group === groupOf(currentGroup))}
-          color={COLOR}
-          wantedId={wantedVideo}
-          onPlay={(video) => remember(video.id, video.title ?? '')}
-        />
-      ))}
+      <VideoRow
+        key={groupOf(currentGroup)}
+        title={t('shorts_title')}
+        videos={shortVideos.filter((v) => v.group === groupOf(currentGroup))}
+        color={COLOR}
+        wantedId={wantedVideo}
+        onPlay={(video) => remember(video.id, video.title ?? '')}
+        tabs={
+          <View role="tablist" style={styles.filters}>
+            {WORKOUT_ITEMS.map((item) => {
+              const key = groupOf(item);
+              const selected = item === currentGroup;
+              return (
+                <Pressable
+                  key={key}
+                  role="tab"
+                  aria-selected={selected}
+                  onPress={() => {
+                    setGroup(key);
+                    setSavedGroup(key);
+                  }}
+                  style={({ pressed }) => [styles.filter, selected && styles.filterSelected, pressed && { opacity: 0.7 }]}>
+                  <Text style={[styles.filterText, selected && { color: '#FFFFFF' }]}>{t(item.tabKey)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        }
+      />
 
       <HealthTip hintKeys={WORKOUT_HINTS} section="workout" variant="light" color={COLOR} />
     </ScreenScroll>
@@ -247,7 +248,6 @@ export default function WorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  filterCard: { marginBottom: 16 },
   filters: { flexDirection: 'row', gap: 6 },
   filter: { flex: 1, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `${COLOR}14` },
   filterSelected: { backgroundColor: readableOnWhite(COLOR) },
@@ -268,5 +268,8 @@ const styles = StyleSheet.create({
   title: { ...Type.label, color: '#1C1B1F' },
   minutes: { ...Type.caption, color: '#49454F' },
   choose: { minWidth: 52, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  close: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 44 },
+  closeText: { ...Type.label },
+  chooseCount: { ...Type.micro, color: '#49454F', fontVariant: ['tabular-nums'] },
   chooseLabel: { ...Type.caption },
 });

@@ -519,7 +519,7 @@ export const shortVideos: ChecklistVideo[] = [
   { id: 'GeJAXj3CliM', title: 'Exercícios para ativar a circulação sanguínea', minutes: 3, group: 'light' },
 ];
 
-/** Follow-along sessions longer than 5 minutes; the ones up to 5 are in `shortVideos`. */
+/** Follow-along sessions longer than 5 minutes, offered under "Escolher"; the ones up to 5 are in `shortVideos`. */
 export const longVideos: ChecklistVideo[] = [
   { id: 'FXRyZEjZs9k', title: 'Exercícios para membros inferiores', minutes: 6, group: 'strength' },
   { id: 'BYuCWgtolNw', title: 'Treino para braços e ombros (1)', minutes: 7, group: 'strength' },
