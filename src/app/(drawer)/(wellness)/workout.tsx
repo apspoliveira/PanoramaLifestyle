@@ -15,6 +15,7 @@ import { groupOf, pickPrefix, planFor } from '@/data/workoutPlan';
 import { shortVideos } from '@/data/workoutVideos';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useHabitStates } from '@/hooks/useHabits';
+import { useSkipIntro } from '@/hooks/useSkipIntro';
 import { useWatched } from '@/hooks/useWatched';
 import { useI18n } from '@/i18n';
 import { recordRecent, videoHref } from '@/services/recents';
@@ -43,6 +44,7 @@ interface WorkoutRowProps {
 /** One kind of exercise: thumbnail, title and a button to choose another video. The player opens in the row. */
 function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay, onWatched, divided }: WorkoutRowProps) {
   const { t } = useI18n();
+  const [skipIntro] = useSkipIntro();
   const [done, setDone] = state;
   // What was chosen from the list on this day; without a choice, the suggestion of the day.
   const [pickedId, setPickedId] = useStoredString(dailyKey(pickPrefix(item), date));
@@ -95,6 +97,7 @@ function WorkoutRow({ item, date, state, wantedVideo, watched, playingId, onPlay
         <YouTubeEmbed
           videoId={video.id}
           autoplay
+          start={skipIntro ? video.start : undefined}
           onWatched={() => {
             onWatched(video.id);
             if (done) return;

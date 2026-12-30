@@ -7,7 +7,7 @@ import type { YouTubeEmbedProps } from './YouTubeEmbed';
 const ENDED = 0;
 const PLAYING = 1;
 
-export function YouTubeEmbed({ videoId, height, autoplay = false, onWatched, onEnded }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, height, autoplay = false, start, onWatched, onEnded }: YouTubeEmbedProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const setPlaying = useWatchTimer(onWatched);
 
@@ -40,7 +40,8 @@ export function YouTubeEmbed({ videoId, height, autoplay = false, onWatched, onE
   const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
   const origin = typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
   const autoplayParameter = autoplay ? '&autoplay=1' : '';
-  const src = `${embedUrl}?playsinline=1&rel=0&enablejsapi=1${autoplayParameter}${origin}`;
+  const startParameter = start ? `&start=${Math.floor(start)}` : '';
+  const src = `${embedUrl}?playsinline=1&rel=0&enablejsapi=1${autoplayParameter}${startParameter}${origin}`;
 
   return (
     <View style={[styles.frame, height ? { height } : styles.ratio]}>

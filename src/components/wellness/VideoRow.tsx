@@ -5,6 +5,7 @@ import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { YouTubeEmbed } from '@/components/media/YouTubeEmbed';
 import { Card } from '@/components/ui';
+import { useSkipIntro } from '@/hooks/useSkipIntro';
 import { useWatched } from '@/hooks/useWatched';
 import { useI18n } from '@/i18n';
 import { Type } from '@/typography';
@@ -26,6 +27,8 @@ export function VideoRow({
   onPlay,
   onWatched,
   tabs,
+  durationBadge = false,
+  showProgress = false,
 }: {
   title: string;
   videos: ChecklistVideo[];
@@ -37,9 +40,14 @@ export function VideoRow({
   onWatched?: () => void;
   /** Category switcher, shown at the top of the card. */
   tabs?: ReactNode;
+  /** Length on the thumbnail (like YouTube) instead of a line under the title. */
+  durationBadge?: boolean;
+  /** Thin bar with the share of these videos already watched. */
+  showProgress?: boolean;
 }) {
   const { t } = useI18n();
   const watched = useWatched();
+  const [skipIntro] = useSkipIntro();
   const wantedIndex = videos.findIndex((v) => v.id === wantedId);
   const [playingId, setPlayingId] = useState(wantedIndex >= 0 ? wantedId : undefined);
   const playing = videos.find((v) => v.id === playingId);
@@ -71,6 +79,11 @@ export function VideoRow({
         <Arrow icon="chevron-left" label={t('video_page_previous')} color={color} onPress={() => move(-1)} />
         <Arrow icon="chevron-right" label={t('video_page_next')} color={color} onPress={() => move(1)} />
       </View>
+      {showProgress && videos.length > 0 && (
+        <View style={styles.track} role="progressbar" aria-valuemin={0} aria-valuemax={videos.length} aria-valuenow={seenCount}>
+          <View style={[styles.fill, { backgroundColor: color, width: `${(seenCount / videos.length) * 100}%` }]} />
+        </View>
+      )}
 
       {playing && (
         <View style={styles.player}>
@@ -80,6 +93,7 @@ export function VideoRow({
               videoId={playing.id}
               height={tall ? TALL.height : undefined}
               autoplay
+              start={skipIntro ? playing.start : undefined}
               onWatched={() => {
                 watched.mark(playing.id);
                 onWatched?.();
@@ -138,6 +152,11 @@ export function VideoRow({
                   <Image source={{ uri: `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg` }} alt="" style={StyleSheet.absoluteFill} contentFit="cover" />
                 )}
                 <MaterialIcons name="play-circle-filled" size={40} color="#FFFFFF" />
+                {durationBadge && !!video.minutes && (
+                  <View style={styles.length}>
+                    <Text style={styles.badgeText}>{video.minutes} min</Text>
+                  </View>
+                )}
                 {seen && (
                   <View style={styles.badge}>
                     <MaterialIcons name="check-circle" size={14} color="#FFFFFF" />
@@ -148,7 +167,7 @@ export function VideoRow({
               <Text numberOfLines={2} style={styles.title}>
                 {name}
               </Text>
-              {!!video.minutes && <Text style={styles.meta}>{video.minutes} min</Text>}
+              {!durationBadge && !!video.minutes && <Text style={styles.meta}>{video.minutes} min</Text>}
             </Pressable>
           );
         }}
@@ -188,7 +207,10 @@ const styles = StyleSheet.create({
   row: { paddingBottom: 10 },
   thumb: { borderRadius: 14, overflow: 'hidden', backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', left: 6, bottom: 6, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0, 0, 0, 0.7)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { ...Type.micro, color: '#FFFFFF' },
+  length: { position: 'absolute', right: 6, bottom: 6, backgroundColor: 'rgba(0, 0, 0, 0.7)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  badgeText: { ...Type.micro, color: '#FFFFFF', fontVariant: ['tabular-nums'] },
+  track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(0, 0, 0, 0.08)', overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 3 },
   title: { ...Type.caption, color: '#1C1B1F', marginTop: 6 },
   meta: { ...Type.micro, color: '#49454F', fontVariant: ['tabular-nums'] },
 });

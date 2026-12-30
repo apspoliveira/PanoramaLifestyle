@@ -9,13 +9,15 @@ export interface YouTubeEmbedProps {
   /** Defaults to a 16:9 box matching the available width. */
   height?: number;
   autoplay?: boolean;
+  /** Second to start at, to skip an introduction. Read when the player is created. */
+  start?: number;
   /** Called once, after 30 seconds of actual playback. */
   onWatched?: () => void;
   /** Called when the video reaches its end. */
   onEnded?: () => void;
 }
 
-export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false, onWatched, onEnded }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false, start, onWatched, onEnded }: YouTubeEmbedProps) {
   const setPlaying = useWatchTimer(onWatched);
   const [width, setWidth] = useState(0);
   const height = fixedHeight ?? Math.round((width * 9) / 16);
@@ -31,6 +33,7 @@ export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false, o
           width={width}
           videoId={videoId}
           play={autoplay}
+          initialPlayerParams={start ? { start } : undefined}
           onChangeState={(state: string) => {
             setPlaying(state === 'playing');
             if (state === 'ended') onEnded?.();

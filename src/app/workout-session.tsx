@@ -11,6 +11,7 @@ import { YouTubeEmbed } from '@/components/media/YouTubeEmbed';
 import { WORKOUT_ITEMS } from '@/data/workoutItems';
 import { pickPrefix, planFor } from '@/data/workoutPlan';
 import { useHabitStates } from '@/hooks/useHabits';
+import { useSkipIntro } from '@/hooks/useSkipIntro';
 import { useWatched } from '@/hooks/useWatched';
 import { useI18n } from '@/i18n';
 import { recordRecent, videoHref } from '@/services/recents';
@@ -58,6 +59,7 @@ export default function WorkoutSession() {
   const [streak, setStreak] = useState(0);
   const states = useHabitStates(WORKOUT_ITEMS, date);
   const watched = useWatched();
+  const [skipIntro] = useSkipIntro();
   const { width, height } = useWindowDimensions();
   useScreenAwake();
 
@@ -135,6 +137,7 @@ export default function WorkoutSession() {
               videoId={video.id}
               height={Math.round((playerWidth * 9) / 16)}
               autoplay
+              start={skipIntro ? video.start : undefined}
               onEnded={next}
               onWatched={() => {
                 watched.mark(video.id);
