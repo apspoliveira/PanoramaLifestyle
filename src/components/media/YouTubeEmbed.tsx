@@ -11,9 +11,11 @@ export interface YouTubeEmbedProps {
   autoplay?: boolean;
   /** Called once, after 30 seconds of actual playback. */
   onWatched?: () => void;
+  /** Called when the video reaches its end. */
+  onEnded?: () => void;
 }
 
-export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false, onWatched }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false, onWatched, onEnded }: YouTubeEmbedProps) {
   const setPlaying = useWatchTimer(onWatched);
   const [width, setWidth] = useState(0);
   const height = fixedHeight ?? Math.round((width * 9) / 16);
@@ -29,7 +31,10 @@ export function YouTubeEmbed({ videoId, height: fixedHeight, autoplay = false, o
           width={width}
           videoId={videoId}
           play={autoplay}
-          onChangeState={(state: string) => setPlaying(state === 'playing')}
+          onChangeState={(state: string) => {
+            setPlaying(state === 'playing');
+            if (state === 'ended') onEnded?.();
+          }}
           webViewProps={{ allowsInlineMediaPlayback: true, mediaPlaybackRequiresUserAction: false }}
         />
       )}

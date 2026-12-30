@@ -4,11 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import { useWatchTimer } from './useWatchTimer';
 import type { YouTubeEmbedProps } from './YouTubeEmbed';
 
+const ENDED = 0;
 const PLAYING = 1;
 
-export function YouTubeEmbed({ videoId, height, autoplay = false, onWatched }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, height, autoplay = false, onWatched, onEnded }: YouTubeEmbedProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const setPlaying = useWatchTimer(onWatched);
+
+  const ended = useRef(false);
 
   // The embedded player reports its state by postMessage once we say we are listening.
   useEffect(() => {
@@ -17,14 +20,18 @@ export function YouTubeEmbed({ videoId, height, autoplay = false, onWatched }: Y
       try {
         const { event: name, info } = JSON.parse(event.data);
         const playerState = name === 'onStateChange' ? info : info?.playerState;
-        if (typeof playerState === 'number') setPlaying(playerState === PLAYING);
+        if (typeof playerState !== 'number') return;
+        setPlaying(playerState === PLAYING);
+        // The end is reported by more than one message: tell it once.
+        if (playerState === ENDED && !ended.current) onEnded?.();
+        ended.current = playerState === ENDED;
       } catch {
         // Not a player message.
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [setPlaying]);
+  }, [setPlaying, onEnded]);
 
   const listen = () =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: videoId, channel: 'widget' }), 'https://www.youtube.com');

@@ -37,7 +37,7 @@ interface Day {
 }
 
 /** Habits done on each of the last 7 days, read in one storage call per refresh. */
-async function loadWeek(): Promise<Day[]> {
+export async function loadWeek(): Promise<Day[]> {
   const now = new Date();
   const days: Day[] = [];
   for (let offset = DAYS - 1; offset >= 0; offset--) {

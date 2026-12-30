@@ -17,13 +17,11 @@ const TALL = { width: 270, height: 480 };
 
 /**
  * One card with its videos side by side; the chosen one plays above the row.
- * `portrait` shows the tiles upright (short videos).
  */
 export function VideoRow({
   title,
   videos,
   color,
-  portrait = false,
   wantedId,
   onPlay,
   onWatched,
@@ -32,7 +30,6 @@ export function VideoRow({
   title: string;
   videos: ChecklistVideo[];
   color: string;
-  portrait?: boolean;
   /** Video to open straight away ("continue watching"). */
   wantedId?: string;
   onPlay?: (video: ChecklistVideo) => void;
@@ -46,9 +43,9 @@ export function VideoRow({
   const wantedIndex = videos.findIndex((v) => v.id === wantedId);
   const [playingId, setPlayingId] = useState(wantedIndex >= 0 ? wantedId : undefined);
   const playing = videos.find((v) => v.id === playingId);
-  const tall = !!playing && portrait && !playing.wide;
+  const tall = !!playing?.vertical;
 
-  const size = portrait ? { width: 126, height: 224 } : { width: 208, height: 117 };
+  const size = { width: 208, height: 117 };
   const step = size.width + GAP;
   const list = useRef<FlatList<ChecklistVideo>>(null);
   const offset = useRef(0);
@@ -130,8 +127,16 @@ export function VideoRow({
                 onPlay?.(video);
               }}
               style={({ pressed }) => [{ width: size.width, marginRight: GAP }, pressed && { opacity: 0.7 }]}>
-              <View style={[styles.thumb, size, video.id === playingId && { borderColor: color }]}>
-                <Image source={{ uri: `https://i.ytimg.com/vi/${video.id}/${portrait ? 'hqdefault' : 'mqdefault'}.jpg` }} alt="" style={StyleSheet.absoluteFill} contentFit="cover" />
+              <View style={[styles.thumb, size, video.id === playingId && { borderWidth: 3, borderColor: color }]}>
+                {video.vertical ? (
+                  <>
+                    {/* The upright thumbnail, whole, over a blurred copy of itself. */}
+                    <Image source={{ uri: `https://i.ytimg.com/vi/${video.id}/oar2.jpg` }} alt="" style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={12} />
+                    <Image source={{ uri: `https://i.ytimg.com/vi/${video.id}/oar2.jpg` }} alt="" style={StyleSheet.absoluteFill} contentFit="contain" />
+                  </>
+                ) : (
+                  <Image source={{ uri: `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg` }} alt="" style={StyleSheet.absoluteFill} contentFit="cover" />
+                )}
                 <MaterialIcons name="play-circle-filled" size={40} color="#FFFFFF" />
                 {seen && (
                   <View style={styles.badge}>
@@ -140,7 +145,7 @@ export function VideoRow({
                   </View>
                 )}
               </View>
-              <Text numberOfLines={portrait ? 3 : 2} style={styles.title}>
+              <Text numberOfLines={2} style={styles.title}>
                 {name}
               </Text>
               {!!video.minutes && <Text style={styles.meta}>{video.minutes} min</Text>}
@@ -181,7 +186,7 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
   actionText: { ...Type.label },
   row: { paddingBottom: 10 },
-  thumb: { borderRadius: 14, overflow: 'hidden', backgroundColor: '#000000', borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  thumb: { borderRadius: 14, overflow: 'hidden', backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', left: 6, bottom: 6, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(0, 0, 0, 0.7)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
   badgeText: { ...Type.micro, color: '#FFFFFF' },
   title: { ...Type.caption, color: '#1C1B1F', marginTop: 6 },

@@ -35,8 +35,10 @@ export interface ChecklistVideo {
   /** YouTube oEmbed title; also used for the player accessibility label. */
   title?: string;
   minutes?: number;
-  /** A 16:9 clip in the short-videos row; the others there are vertical. */
-  wide?: boolean;
+  /** An upright short: it plays in a tall player. */
+  vertical?: boolean;
+  /** Filter of the "short exercises" row on the Exercício tab. */
+  group?: 'strength' | 'cardio' | 'stretch' | 'light';
 }
 
 // Series and overview videos ("8 remédios naturais", "Segredinhos de Saúde"...) cover the whole pillar, not one habit.
