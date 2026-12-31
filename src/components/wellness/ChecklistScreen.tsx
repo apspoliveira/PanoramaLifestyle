@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DayBar, ScreenScroll, SectionTitle } from '@/components/ui';
 import { useDateParam } from '@/hooks/useDateParam';
 import { useHabitStates } from '@/hooks/useHabits';
+import { useWatched } from '@/hooks/useWatched';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/strings';
 import { recordRecent, videoHref, type RecentKind } from '@/services/recents';
@@ -13,6 +14,9 @@ import { useStoredString } from '@/services/storage';
 import { Colors, sectionById, type SectionId } from '@/theme';
 import { Type } from '@/typography';
 import { onColor, readableOnWhite } from '@/utils/colors';
+import { parseDate } from '@/utils/dates';
+import { cleanVideoTitle } from '@/utils/titles';
+import { dayOfYear, episodeNumbers, rotateByDay, unwatchedFirst } from '@/utils/videoOrder';
 import { successFeedback } from '@/utils/haptics';
 import { HealthTip, type HintVariant } from './HealthTip';
 import { VideoRow } from './VideoRow';
@@ -39,6 +43,8 @@ export interface ChecklistVideo {
   vertical?: boolean;
   /** Filter of the "short exercises" row on the Exercício tab. */
   group?: 'strength' | 'cardio' | 'stretch' | 'light';
+  /** Second where the exercise begins, so the introduction can be skipped. Only set when the video says so (YouTube chapters). */
+  start?: number;
 }
 
 // Series and overview videos ("8 remédios naturais", "Segredinhos de Saúde"...) cover the whole pillar, not one habit.
@@ -60,10 +66,20 @@ interface Props {
   header?: ReactNode;
   /** Shown after the last item. */
   footer?: ReactNode;
+  /** Length on each thumbnail and a bar with the videos already watched (needs `minutes` on the videos). */
+  videoDetails?: boolean;
+  /**
+   * Orders the videos of each tab by day: today's number in the year picks the first one, then the rest follow and
+   * start over after the last. Videos not yet watched come first (fixed when the tab opens), and videos that share
+   * a title are numbered ("Title · 3 de 11").
+   */
+  dailyPlaylist?: boolean;
 }
 
+const NO_VIDEOS_SEEN: ReadonlySet<string> = new Set();
+
 /** Shared layout of the topic screens: one card with a tab per item and that item's videos side by side. */
-export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = false, header, footer }: Props) {
+export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = false, header, footer, videoDetails = false, dailyPlaylist = false }: Props) {
   const { t } = useI18n();
   const date = useDateParam();
   const color = sectionById(section).color;
@@ -81,6 +97,15 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = 
   const [tab, setTab] = useState(() => items.find((item) => item.videos.some((v) => v.id === wantedVideo))?.prefix);
   const current = items.find((item) => item.prefix === (tab ?? savedTab)) ?? items[0];
 
+  const watched = useWatched();
+  // Which videos were already watched when this tab (and day) opened: the order must not move while one is playing.
+  const orderKey = `${current.prefix}:${date}`;
+  const [seenAtOpen, setSeenAtOpen] = useState<{ key: string; ids: ReadonlySet<string> }>();
+  if (dailyPlaylist && watched.ready && seenAtOpen?.key !== orderKey) {
+    setSeenAtOpen({ key: orderKey, ids: new Set(watched.ids) });
+  }
+  const orderFixed = seenAtOpen?.key === orderKey;
+
   const states = useHabitStates(items, date);
   const ticks = items.map((item, index) => {
     const [done, setDone] = states[index];
@@ -97,6 +122,17 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = 
     successFeedback();
     currentTick.setDone(true);
   };
+
+  const specific = orderBySpecificity(current.videos);
+  let shown = specific;
+  if (dailyPlaylist) {
+    const episodes = episodeNumbers(current.videos, (title) => cleanVideoTitle(title));
+    const named = specific.map((video) => {
+      const episode = episodes.get(video.id);
+      return episode ? { ...video, title: t('video_episode', cleanVideoTitle(video.title ?? ''), episode.n, episode.total) } : video;
+    });
+    shown = unwatchedFirst(rotateByDay(named, dayOfYear(parseDate(date))), orderFixed && seenAtOpen ? seenAtOpen.ids : NO_VIDEOS_SEEN);
+  }
 
   const remember = (videoId: string, videoTitle?: string) =>
     recordRecent({
@@ -117,11 +153,13 @@ export function ChecklistScreen({ section, hintKeys, hintVariant, items, dark = 
           {`${t('habits_title')} · ${t('habits_count', count, total)}`}
         </SectionTitle>
         <VideoRow
-          key={`${current.prefix}:${wantedVideo ?? ''}`}
+          key={`${current.prefix}:${wantedVideo ?? ''}:${orderFixed}`}
           title={t(current.labelKey)}
-          videos={orderBySpecificity(current.videos)}
+          videos={shown}
           color={color}
           wantedId={wantedVideo}
+          durationBadge={videoDetails}
+          showProgress={videoDetails}
           onPlay={(video) => remember(video.id, video.title)}
           onWatched={completeCurrent}
           tabs={

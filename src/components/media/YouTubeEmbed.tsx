@@ -20,6 +20,8 @@ export interface YouTubeEmbedProps {
   /** Defaults to a 16:9 box matching the available width. */
   height?: number;
   autoplay?: boolean;
+  /** Second to start at: past an introduction, or where the video was left. Read when the player opens. */
+  start?: number;
   /** Called once, after 30 seconds of actual playback. */
   onWatched?: () => void;
   /** Called when the video reaches its end. */
@@ -27,8 +29,6 @@ export interface YouTubeEmbedProps {
   ref?: Ref<YouTubeControls>;
   /** False hides YouTube's own controls, for screens that have their own. */
   controls?: boolean;
-  /** Second to start at; only read when the player opens. */
-  startAt?: number;
   onPlayingChange?: (playing: boolean) => void;
   /** The current second and the length of the video, about once a second while playing. */
   onProgress?: (time: number, duration: number) => void;
@@ -42,7 +42,7 @@ export function YouTubeEmbed({
   onEnded,
   ref,
   controls = true,
-  startAt = 0,
+  start = 0,
   onPlayingChange,
   onProgress,
 }: YouTubeEmbedProps) {
@@ -50,7 +50,7 @@ export function YouTubeEmbed({
   const player = useRef<YoutubeIframeRef>(null);
   const [play, setPlay] = useState(autoplay);
   const [playing, setPlaying] = useState(false);
-  const [params] = useState(() => ({ controls, start: Math.floor(startAt), rel: false }));
+  const [params] = useState(() => ({ controls, start: Math.floor(start), rel: false }));
   const [width, setWidth] = useState(0);
   const height = fixedHeight ?? Math.round((width * 9) / 16);
   const handleLayout = (event: LayoutChangeEvent) => {

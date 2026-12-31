@@ -18,7 +18,7 @@ export function YouTubeEmbed({
   onEnded,
   ref,
   controls = true,
-  startAt = 0,
+  start = 0,
   onPlayingChange,
   onProgress,
 }: YouTubeEmbedProps) {
@@ -28,7 +28,7 @@ export function YouTubeEmbed({
   const ended = useRef(false);
   const duration = useRef(0);
   // Kept from the first render: a new address would reload the player.
-  const [start] = useState(() => Math.floor(startAt));
+  const [startSecond] = useState(() => Math.floor(start));
 
   const command = (func: string, ...args: unknown[]) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube.com');
@@ -71,7 +71,7 @@ export function YouTubeEmbed({
   const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
   const origin = typeof window !== 'undefined' ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
   const autoplayParameter = autoplay ? '&autoplay=1' : '';
-  const controlParameters = `${controls ? '' : '&controls=0'}${start > 0 ? `&start=${start}` : ''}`;
+  const controlParameters = `${controls ? '' : '&controls=0'}${startSecond > 0 ? `&start=${startSecond}` : ''}`;
   const src = `${embedUrl}?playsinline=1&rel=0&enablejsapi=1${autoplayParameter}${controlParameters}${origin}`;
 
   return (

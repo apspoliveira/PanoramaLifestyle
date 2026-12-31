@@ -11,6 +11,7 @@ import { WORKOUT_ITEMS } from '@/data/workoutItems';
 import { pickPrefix, planFor } from '@/data/workoutPlan';
 import { useHabitStates } from '@/hooks/useHabits';
 import { useScreenAwake } from '@/hooks/useScreenAwake';
+import { useSkipIntro } from '@/hooks/useSkipIntro';
 import { useWatched } from '@/hooks/useWatched';
 import { useI18n } from '@/i18n';
 import { recordRecent, videoHref } from '@/services/recents';
@@ -55,6 +56,7 @@ export default function WorkoutSession() {
   const [streak, setStreak] = useState(0);
   const states = useHabitStates(WORKOUT_ITEMS, date);
   const watched = useWatched();
+  const [skipIntro] = useSkipIntro();
   const { width, height } = useWindowDimensions();
   useScreenAwake(KEEP_AWAKE_TAG);
   const player = useRef<YouTubeControls>(null);
@@ -164,7 +166,7 @@ export default function WorkoutSession() {
               ref={player}
               autoplay
               controls={false}
-              startAt={startAt}
+              start={startAt || (skipIntro ? video.start : undefined)}
               onProgress={onProgress}
               onPlayingChange={(now) => {
                 setPlaying(now);

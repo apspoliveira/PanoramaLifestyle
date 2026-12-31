@@ -48,20 +48,21 @@ export const setBool = (key: string, value: boolean) => setString(key, value ? '
 /** Hooks on the same key stay in sync, so a summary can follow a checkbox on the same screen. */
 const listeners = new Map<string, Set<(value: unknown) => void>>();
 
-function useStored<T>(
+function useStoredState<T>(
   key: string,
   initial: T,
   read: (key: string) => Promise<T>,
   write: (key: string, value: T) => Promise<void>,
 ) {
   // The value remembers which key it belongs to, so a new key shows `initial` until it is read.
-  const [stored, setStored] = useState({ key, value: initial });
+  const [stored, setStored] = useState({ key, value: initial, loaded: false });
   const value = stored.key === key ? stored.value : initial;
+  const loaded = stored.key === key && stored.loaded;
 
   useEffect(() => {
     let active = true;
-    read(key).then((v) => active && setStored({ key, value: v }));
-    const listener = (next: unknown) => setStored({ key, value: next as T });
+    read(key).then((v) => active && setStored({ key, value: v, loaded: true }));
+    const listener = (next: unknown) => setStored({ key, value: next as T, loaded: true });
     const set = listeners.get(key) ?? new Set();
     set.add(listener);
     listeners.set(key, set);
@@ -75,13 +76,24 @@ function useStored<T>(
 
   const update = useCallback(
     (next: T) => {
-      setStored({ key, value: next });
+      setStored({ key, value: next, loaded: true });
       listeners.get(key)?.forEach((listener) => listener(next));
       write(key, next);
     },
     [key, write],
   );
 
+  // `loaded` is false until the value has been read from storage (an empty list may still be coming).
+  return [value, update, loaded] as const;
+}
+
+function useStored<T>(
+  key: string,
+  initial: T,
+  read: (key: string) => Promise<T>,
+  write: (key: string, value: T) => Promise<void>,
+) {
+  const [value, update] = useStoredState(key, initial, read, write);
   return [value, update] as const;
 }
 
@@ -106,4 +118,5 @@ const setList = (key: string, value: string[]) => setString(key, JSON.stringify(
 
 const emptyList: string[] = [];
 
-export const useStoredList = (key: string) => useStored(key, emptyList, getList, setList);
+/** Also says whether the list has been read yet, so an empty list can be told from one still loading. */
+export const useStoredList = (key: string) => useStoredState(key, emptyList, getList, setList);

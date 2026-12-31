@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Newstart",
+    "name": "Panorama Lifestyle",
     "slug": "newstart",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "newstart.app"
+      "bundleIdentifier": "newstart.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -43,6 +46,13 @@
       ],
       "expo-video"
     ],
-    "scheme": "newstart"
+    "scheme": "newstart",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f226ef0e-939a-4cf7-bbf5-3958ef2cfd1b"
+      }
+    },
+    "owner": "apspoliveira"
   }
 }

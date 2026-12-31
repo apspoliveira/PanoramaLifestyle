@@ -11,6 +11,7 @@ import {
   requestNotificationPermission,
   syncReminders,
 } from '@/services/notifications';
+import { useSkipIntro } from '@/hooks/useSkipIntro';
 import { useProfile } from '@/services/profile';
 import {
   getReminderTimes,
@@ -38,6 +39,7 @@ const defaultTimes = (): ReminderTimesMap => Object.fromEntries(REMINDERS.map((r
 
 export default function SettingsScreen() {
   const { t, language, setLanguage } = useI18n();
+  const [skipIntro, setSkipIntro] = useSkipIntro();
   const { profile, loaded, saveProfile } = useProfile();
   const toast = useToast();
 
@@ -212,6 +214,23 @@ export default function SettingsScreen() {
         </View>
       </Card>
 
+      <SectionTitle>{t('settings_videos')}</SectionTitle>
+      <Card style={styles.card}>
+        <View style={styles.skipRow}>
+          <View style={styles.skipText}>
+            <Text style={styles.reminderLabel}>{t('settings_skip_intro')}</Text>
+            <Text style={styles.skipHint}>{t('settings_skip_intro_hint')}</Text>
+          </View>
+          <Switch
+            value={skipIntro}
+            onValueChange={setSkipIntro}
+            trackColor={{ true: COLOR, false: '#CAC4D0' }}
+            thumbColor={Colors.white}
+            aria-label={t('settings_skip_intro')}
+          />
+        </View>
+      </Card>
+
       <SectionTitle>{`${t('settings_notifications')} · ${t('settings_reminders_active', activeCount, REMINDERS.length)}`}</SectionTitle>
       {!notificationsSupported && <Text style={styles.note}>{t('notif_unsupported')}</Text>}
       <View style={styles.columns}>
@@ -350,6 +369,9 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: COLOR, borderColor: COLOR },
   chipText: { ...Type.bodyStrong, color: '#1C1B1F' },
   chipTextSelected: { color: Colors.white },
+  skipRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  skipText: { flex: 1 },
+  skipHint: { ...Type.caption, color: '#49454F', marginTop: 2 },
   reminderLabel: { ...Type.bodyStrong, color: '#1C1B1F', flex: 1 },
   timeList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginStart: 58, marginTop: 4 },
   timeRow: {
