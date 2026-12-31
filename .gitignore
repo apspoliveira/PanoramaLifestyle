@@ -42,3 +42,7 @@ yarn-error.*
 
 # Flutter app (kept locally, not in this repo)
 /Flutter/
+
+# Python tools for the video scripts
+.venv/
+__pycache__/

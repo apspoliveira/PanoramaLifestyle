@@ -33,7 +33,14 @@ export const pt = {
   "session_complete": "Treino concluído",
   "session_over": "Treino terminado",
   "session_count": "Fez %1$d de %2$d",
-  "session_back": "Voltar ao Exercício"
+  "session_back": "Voltar ao Exercício",
+  "session_play": "Retomar",
+  "session_pause": "Pausar",
+  "session_back10": "Recuar 10 segundos",
+  "session_forward10": "Avançar 10 segundos",
+  "session_speed": "Velocidade %1$s",
+  "session_left": "faltam %1$s",
+  "session_restart": "Começar o vídeo do início"
 };
 
 export const en = {
@@ -71,5 +78,12 @@ export const en = {
   "session_complete": "Workout complete",
   "session_over": "Workout finished",
   "session_count": "You did %1$d of %2$d",
-  "session_back": "Back to Exercise"
+  "session_back": "Back to Exercise",
+  "session_play": "Play",
+  "session_pause": "Pause",
+  "session_back10": "Back 10 seconds",
+  "session_forward10": "Forward 10 seconds",
+  "session_speed": "Speed %1$s",
+  "session_left": "%1$s left",
+  "session_restart": "Start the video from the beginning"
 };

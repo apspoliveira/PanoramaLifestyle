@@ -1,5 +1,5 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, Text } from 'react-native';
 
@@ -70,6 +70,7 @@ export default function RecipeScreen() {
           ingredients={recipe.ingredients}
           preparation={recipe.preparation}
           color={Colors.nutrition}
+          onCook={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })}
         />
       ) : (
         <Text style={{ ...Type.heading, flex: 1, padding: 24, color: '#1E293B' }}>

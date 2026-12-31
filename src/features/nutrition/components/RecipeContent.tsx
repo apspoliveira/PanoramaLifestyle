@@ -3,6 +3,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { PrimaryButton } from '@/components/ui';
 import type {
   IngredientSection,
   PreparationBlock,
@@ -17,11 +18,12 @@ interface RecipeContentProps {
   ingredients: IngredientSection[];
   preparation: Recipe['preparation'];
   color: string;
+  onCook: () => void;
 }
 
 const INK = '#1C1B1F';
 
-export function RecipeContent({ title, image, ingredients, preparation, color }: RecipeContentProps) {
+export function RecipeContent({ title, image, ingredients, preparation, color, onCook }: RecipeContentProps) {
   const { t } = useI18n();
   const wash = `${color}15`;
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
@@ -56,6 +58,7 @@ export function RecipeContent({ title, image, ingredients, preparation, color }:
               <Chip icon="shopping-basket" text={t('recipe_ingredients_count', ingredientCount)} color={color} wash={wash} />
               <Chip icon="format-list-numbered" text={t('recipe_steps_count', stepCount)} color={color} wash={wash} />
             </View>
+            {stepCount > 0 && <PrimaryButton label={t('cook_start')} onPress={onCook} color={color} radius={28} />}
           </View>
         </View>
 

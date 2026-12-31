@@ -1,8 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Network from 'expo-network';
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { mealImageFor, mealVideoFileFor, mealVideos } from '@/features/nutrition/data/mealMedia';
 import { recipeById } from '@/features/nutrition/data/recipes';
@@ -17,37 +16,73 @@ import { readableOnWhite } from '@/utils/colors';
 
 interface Props {
   recipeId?: string;
-  typeLabel: string;
-  description: string;
+  label: string;
   color: string;
+  /** Large card with the photo; otherwise a compact row. */
+  featured: boolean;
+  playing: boolean;
+  onPlay: () => void;
   onOpenRecipe: () => void;
 }
 
-/** layout_meal_card.xml: photo header with play button, description and "view recipe". */
-export function MealCard({ recipeId, typeLabel, description, color, onOpenRecipe }: Props) {
+/** One meal of the day: photo, title, its video and the way into the recipe. */
+export function MealCard({ recipeId, label, color, featured, playing, onPlay, onOpenRecipe }: Props) {
   const { t } = useI18n();
   const toast = useToast();
-  const [playing, setPlaying] = useState(false);
+  // Taller on wide screens, without pushing the other meals out of sight.
+  const photoHeight = Math.min(300, Math.max(200, useWindowDimensions().width * 0.4));
   const recipe = recipeById(recipeId);
+  const title = recipe?.title ?? t('loading');
   const image = mealImageFor(recipeId);
   const videoFile = mealVideoFileFor(recipeId);
   const videoId = recipeId ? mealVideos[recipeId] : undefined;
 
   const handlePlayVideo = async () => {
-    if (videoFile !== undefined) {
-      // Bundled with the app: no connection needed.
-      setPlaying(true);
-      return;
+    // A video bundled with the app needs no connection.
+    if (videoFile === undefined) {
+      const state = await Network.getNetworkStateAsync().catch(() => null);
+      if (state?.isConnected === false) return toast(t('no_internet_short'));
+      if (!videoId) return toast(t('video_soon'));
     }
-    const state = await Network.getNetworkStateAsync().catch(() => null);
-    if (state?.isConnected === false) {
-      toast(t('no_internet_short'));
-    } else if (videoId) {
-      setPlaying(true);
-    } else {
-      toast(t('video_soon'));
-    }
+    onPlay();
   };
+
+  const play = (
+    <Pressable
+      role="button"
+      aria-label={`${t('a11y_play_video')}: ${title}`}
+      onPress={handlePlayVideo}
+      style={({ pressed }) => [styles.fab, !featured && styles.fabSmall, { backgroundColor: color, opacity: pressed ? 0.85 : 1 }]}>
+      <MaterialIcons name="play-arrow" size={featured ? 30 : 26} color={Colors.white} />
+    </Pressable>
+  );
+
+  const photo = image !== undefined && <Image source={image} alt="" style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />;
+
+  if (!featured && !playing) {
+    return (
+      <Card padding={0}>
+        <View style={styles.row}>
+          <Pressable
+            role="button"
+            aria-label={`${label}: ${title}`}
+            onPress={onOpenRecipe}
+            style={({ pressed }) => [styles.rowRecipe, pressed && { opacity: 0.7 }]}>
+            <View style={styles.thumb}>{photo}</View>
+            <View style={styles.rowText}>
+              <Text style={styles.rowLabel}>{label}</Text>
+              <Text style={styles.rowTitle}>{title}</Text>
+              <View style={styles.rowLink}>
+                <Text style={[styles.rowLinkText, { color: readableOnWhite(color) }]}>{t('nutrition_view_recipe')}</Text>
+                <MaterialIcons name="chevron-right" size={18} color={color} />
+              </View>
+            </View>
+          </Pressable>
+          {play}
+        </View>
+      </Card>
+    );
+  }
 
   return (
     <Card padding={0} style={styles.card}>
@@ -56,35 +91,19 @@ export function MealCard({ recipeId, typeLabel, description, color, onOpenRecipe
       ) : playing && videoId ? (
         <YouTubeEmbed videoId={videoId} autoplay />
       ) : (
-        <View style={styles.header}>
-          {image !== undefined && (
-            <Image source={image} alt="" style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-          )}
-          <View style={styles.overlay}>
-            <Text style={styles.type}>{typeLabel}</Text>
-            <Text style={styles.title}>{recipe?.title ?? t('loading')}</Text>
-            <Pressable
-              role="button"
-              aria-label={t('a11y_play_video')}
-              onPress={handlePlayVideo}
-              style={({ pressed }) => [
-                styles.fab,
-                { backgroundColor: color, opacity: pressed ? 0.85 : 1 },
-              ]}>
-              <MaterialIcons name="play-arrow" size={30} color={Colors.white} />
-            </Pressable>
-          </View>
+        <View style={[styles.header, { height: photoHeight }]}>
+          {photo}
+          <Pressable role="button" aria-label={`${label}: ${title}`} onPress={onOpenRecipe} style={StyleSheet.absoluteFill} />
+          {play}
         </View>
       )}
       <View style={styles.body}>
-        <Text style={styles.description}>{description}</Text>
+        <Text style={styles.rowLabel}>{label}</Text>
+        <Text style={styles.title}>{title}</Text>
         <Pressable
           role="button"
           onPress={onOpenRecipe}
-          style={({ pressed }) => [
-            styles.recipeButton,
-            { borderColor: color, opacity: pressed ? 0.7 : 1 },
-          ]}>
+          style={({ pressed }) => [styles.recipeButton, { borderColor: color, opacity: pressed ? 0.7 : 1 }]}>
           <MaterialIcons name="restaurant" size={18} color={color} />
           <Text style={[styles.recipeButtonText, { color: readableOnWhite(color) }]}>{t('nutrition_view_recipe')}</Text>
         </Pressable>
@@ -94,49 +113,37 @@ export function MealCard({ recipeId, typeLabel, description, color, onOpenRecipe
 }
 
 const styles = StyleSheet.create({
-  card: {
-    overflow: 'hidden',
-  },
-  header: {
-    height: 200,
-    backgroundColor: Colors.hintCardBg,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.48)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-  },
-  type: { ...Type.eyebrow, color: 'rgba(255, 255, 255, 0.95)' },
-  title: { ...Type.lead, color: Colors.white,
-    
-    textAlign: 'center',
-    marginTop: 4 },
+  card: { overflow: 'hidden' },
+  header: { backgroundColor: Colors.hintCardBg, alignItems: 'center', justifyContent: 'center' },
   fab: {
     width: 56,
     height: 56,
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 14,
     boxShadow: '0px 3px 8px rgba(0, 0, 0, 0.3)',
   },
-  body: {
-    padding: 20,
-  },
-  description: { ...Type.body, color: '#000000',
-    opacity: 0.7 },
+  fabSmall: { width: 44, height: 44, borderRadius: 22 },
+  body: { padding: 20, gap: 4 },
+  title: { ...Type.lead, color: '#000000' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  rowRecipe: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  thumb: { width: 64, height: 64, borderRadius: 16, overflow: 'hidden', backgroundColor: Colors.hintCardBg },
+  rowText: { flex: 1 },
+  rowLabel: { ...Type.eyebrow, color: '#49454F' },
+  rowTitle: { ...Type.bodyStrong, color: '#000000', marginTop: 2 },
+  rowLink: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 4 },
+  rowLinkText: { ...Type.label },
   recipeButton: {
     alignSelf: 'flex-end',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 12,
+    marginTop: 8,
+    minHeight: 44,
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 22,
     paddingHorizontal: 16,
-    paddingVertical: 9,
   },
   recipeButtonText: { ...Type.label },
 });

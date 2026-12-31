@@ -45,6 +45,7 @@ export default function RootLayout() {
                 <Stack.Screen name="(drawer)" />
                 <Stack.Screen name="workout-session" options={{ animation: 'fade' }} />
                 <Stack.Screen name="recipe/[id]" options={{ headerShown: true }} />
+                <Stack.Screen name="cook/[id]" options={{ animation: 'fade' }} />
                 <Stack.Screen name="recipes" options={{ headerShown: true }} />
                 <Stack.Screen name="calendar" options={{ headerShown: true }} />
               </Stack>
